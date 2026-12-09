@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${mod_version}",
+  "name": "${mod_name} (beta)",
+  "description": "${mod_description}",
+  "authors": [
+    "${mod_authors}"
+  ],
+  "license": "${mod_license}",
+  "icon": "oba-icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.oba.mod.ObaMod"
+    ],
+    "client": [
+      "dev.oba.mod.ObaClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": ">=${fabric_api_version}",
+    "minecraft": "${minecraft_version_range_fabric}"
+  },
+  "custom": {
+    "modmenu": {
+      "badges": [
+        "beta"
+      ]
+    }
+  }
+}

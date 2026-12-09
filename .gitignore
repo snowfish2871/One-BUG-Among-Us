@@ -1,0 +1,28 @@
+# 构建产物与本地环境
+build/
+.gradle/
+out/
+*.class
+*.log
+logs/
+run/
+build-v/
+dist/
+OBADump/
+OBAlag/
+packs/
+quarantine/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+
+# 系统
+.DS_Store
+Thumbs.db
+
+# 各版本轨道的字体副本：字体只保留 engine/main/resources/fonts 一份
+versions/*/src/main/resources/fonts/
