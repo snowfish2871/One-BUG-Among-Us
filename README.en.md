@@ -61,17 +61,17 @@ frame, which jar.
 |---|---|---|---|
 | 1.20.1 | Forge, 47 line, built against 47.4.26 | 17 | `oba-mc1.20.1-forge-2.1.0.jar` |
 | 1.20.2 / 1.20.3 / 1.20.4 | Forge, 49 line, built against 49.2.13 | 17 | `oba-mc1.20.2-1.20.4-forge-2.1.0.jar` |
-| 1.20.2 / 1.20.3 / 1.20.4 | NeoForge, 20.2 line, built against 20.2.93 | 17 | `oba-mc1.20.2-1.20.4-2.1.0.jar` |
+| 1.20.2 / 1.20.3 / 1.20.4 | NeoForge, 20.2 line, built against 20.2.93 | 17 | `oba-mc1.20.2-1.20.4-neoforge-2.1.0.jar` |
 | 1.20.6 (Forge never shipped 1.20.5) | Forge, 50 line, built against 50.2.14 | 21 | `oba-mc1.20.5-1.20.6-forge-2.1.0.jar` |
-| 1.20.5 / 1.20.6 | NeoForge, 20.5 line, built against 20.5.21-beta | 21 | `oba-mc1.20.5-1.20.6-2.1.0.jar` |
+| 1.20.5 / 1.20.6 | NeoForge, 20.5 line, built against 20.5.21-beta | 21 | `oba-mc1.20.5-1.20.6-neoforge-2.1.0.jar` |
 | 1.21.1 | Forge, 52 line, built against 52.1.20 | 21 | `oba-mc1.21.1-forge-2.1.0.jar` |
-| 1.21 – 1.21.x | NeoForge, 21.1 line | 21 | `oba-mc1.21.1-2.1.0.jar` |
+| 1.21 – 1.21.x | NeoForge, 21.1 line | 21 | `oba-mc1.21.1-neoforge-2.1.0.jar` |
 | 26.2 | Forge, 26.2 line, built against 26.2-65.1.5 | 25 | `oba-mc26.2-forge-2.1.0.jar` |
 | 26.1.2 | Forge, 64 line, built against 26.1.2-64.1.6 | 25 | `oba-mc26.1.2-forge-2.1.0.jar` |
-| 26.1.2 | NeoForge, 26.1.2 line, built against 26.1.2.130 | 25 | `oba-mc26.1.2-2.1.0.jar` |
+| 26.1.2 | NeoForge, 26.1.2 line, built against 26.1.2.130 | 25 | `oba-mc26.1.2-neoforge-2.1.0.jar` |
 | 26.3 | Forge, 66 line, built against 26.3-66.1.9 | 25 | `oba-mc26.3-forge-2.1.0.jar` |
-| 26.3 | NeoForge, 26.3 line, built against 26.3.0.117 | 25 | `oba-mc26.3-2.1.0.jar` |
-| 26.2 | NeoForge, 26.2 line, built against 26.2.0.93 | 25 | `oba-mc26.2-2.1.0.jar` |
+| 26.3 | NeoForge, 26.3 line, built against 26.3.0.117 | 25 | `oba-mc26.3-neoforge-2.1.0.jar` |
+| 26.2 | NeoForge, 26.2 line, built against 26.2.0.93 | 25 | `oba-mc26.2-neoforge-2.1.0.jar` |
 
 1.20.1 is Forge only. From 1.20.2 to 1.21.x every range ships both a Forge and a NeoForge track, and
 26.2 ships two. Forge and NeoForge tracks in the same range share the engine code and differ only in
@@ -365,11 +365,11 @@ crash: `java -cp <jar> dev.oba.companion.CompanionMain --demo`.
 ## Command line
 
 ```text
-java -jar oba-mc1.21.1-2.1.0.jar analyze <log or directory>
-java -jar oba-mc1.21.1-2.1.0.jar mods <game directory>
-java -jar oba-mc1.21.1-2.1.0.jar mcreator <project directory>
-java -jar oba-mc1.21.1-2.1.0.jar watch <game directory>
-java -jar oba-mc1.21.1-2.1.0.jar version
+java -jar oba-mc1.21.1-neoforge-2.1.0.jar analyze <log or directory>
+java -jar oba-mc1.21.1-neoforge-2.1.0.jar mods <game directory>
+java -jar oba-mc1.21.1-neoforge-2.1.0.jar mcreator <project directory>
+java -jar oba-mc1.21.1-neoforge-2.1.0.jar watch <game directory>
+java -jar oba-mc1.21.1-neoforge-2.1.0.jar version
 ```
 
 `analyze` with no argument reads `logs/latest.log` and `crash-reports/` from the working directory.

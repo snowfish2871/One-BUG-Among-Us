@@ -55,17 +55,17 @@
 |---|---|---|---|
 | 1.20.1 | Forge 47 线，构建时对 47.4.26 | 17 | `oba-mc1.20.1-forge-2.1.0.jar` |
 | 1.20.2 / 1.20.3 / 1.20.4 | Forge 49 线，构建时对 49.2.13 | 17 | `oba-mc1.20.2-1.20.4-forge-2.1.0.jar` |
-| 1.20.2 / 1.20.3 / 1.20.4 | NeoForge 20.2 线，构建时对 20.2.93 | 17 | `oba-mc1.20.2-1.20.4-2.1.0.jar` |
+| 1.20.2 / 1.20.3 / 1.20.4 | NeoForge 20.2 线，构建时对 20.2.93 | 17 | `oba-mc1.20.2-1.20.4-neoforge-2.1.0.jar` |
 | 1.20.6（Forge 没有 1.20.5） | Forge 50 线，构建时对 50.2.14 | 21 | `oba-mc1.20.5-1.20.6-forge-2.1.0.jar` |
-| 1.20.5 / 1.20.6 | NeoForge 20.5 线，构建时对 20.5.21-beta | 21 | `oba-mc1.20.5-1.20.6-2.1.0.jar` |
+| 1.20.5 / 1.20.6 | NeoForge 20.5 线，构建时对 20.5.21-beta | 21 | `oba-mc1.20.5-1.20.6-neoforge-2.1.0.jar` |
 | 1.21.1 | Forge 52 线，构建时对 52.1.20 | 21 | `oba-mc1.21.1-forge-2.1.0.jar` |
-| 1.21 ~ 1.21.x | NeoForge 21.1 线 | 21 | `oba-mc1.21.1-2.1.0.jar` |
+| 1.21 ~ 1.21.x | NeoForge 21.1 线 | 21 | `oba-mc1.21.1-neoforge-2.1.0.jar` |
 | 26.2 | Forge 26.2 线，构建时对 26.2-65.1.5 | 25 | `oba-mc26.2-forge-2.1.0.jar` |
 | 26.1.2 | Forge 64 线，构建时对 26.1.2-64.1.6 | 25 | `oba-mc26.1.2-forge-2.1.0.jar` |
-| 26.1.2 | NeoForge 26.1.2 线，构建时对 26.1.2.130 | 25 | `oba-mc26.1.2-2.1.0.jar` |
+| 26.1.2 | NeoForge 26.1.2 线，构建时对 26.1.2.130 | 25 | `oba-mc26.1.2-neoforge-2.1.0.jar` |
 | 26.3 | Forge 66 线，构建时对 26.3-66.1.9 | 25 | `oba-mc26.3-forge-2.1.0.jar` |
-| 26.3 | NeoForge 26.3 线，构建时对 26.3.0.117 | 25 | `oba-mc26.3-2.1.0.jar` |
-| 26.2 | NeoForge 26.2 线，构建时对 26.2.0.93 | 25 | `oba-mc26.2-2.1.0.jar` |
+| 26.3 | NeoForge 26.3 线，构建时对 26.3.0.117 | 25 | `oba-mc26.3-neoforge-2.1.0.jar` |
+| 26.2 | NeoForge 26.2 线，构建时对 26.2.0.93 | 25 | `oba-mc26.2-neoforge-2.1.0.jar` |
 
 1.20.1 只有 Forge；1.20.2 到 1.21.x 每个区间 Forge 与 NeoForge 各一条；26.2 两条。同一区间的 Forge 与 NeoForge 版本共用一份引擎代码，只在适配层分开。
 
@@ -310,11 +310,11 @@ OBA 的处理是：客户端启动时用 `javaw -cp <同一个 jar>` 再起一�
 ## 命令行
 
 ```text
-java -jar oba-mc1.21.1-2.1.0.jar analyze <日志或目录>
-java -jar oba-mc1.21.1-2.1.0.jar mods <游戏目录>
-java -jar oba-mc1.21.1-2.1.0.jar mcreator <工程目录>
-java -jar oba-mc1.21.1-2.1.0.jar watch <游戏目录>
-java -jar oba-mc1.21.1-2.1.0.jar version
+java -jar oba-mc1.21.1-neoforge-2.1.0.jar analyze <日志或目录>
+java -jar oba-mc1.21.1-neoforge-2.1.0.jar mods <游戏目录>
+java -jar oba-mc1.21.1-neoforge-2.1.0.jar mcreator <工程目录>
+java -jar oba-mc1.21.1-neoforge-2.1.0.jar watch <游戏目录>
+java -jar oba-mc1.21.1-neoforge-2.1.0.jar version
 ```
 
 `analyze` 不带路径时读当前目录的 `logs/latest.log` 与 `crash-reports/`。常用开关：`--json` 出机器可读
