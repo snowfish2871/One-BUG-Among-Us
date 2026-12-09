@@ -5,7 +5,7 @@
 它读三种东西：游戏日志、崩溃报告、mods 目录里的 jar。读完给一条结论——哪个模组、可信度多少、下一步做什么。不装驱动、不改配置、不动任何模组文件。
 
 - 客户端和服务端都能跑：服务端没有聊天栏时结论走控制台
-- 九条版本轨道，从 1.20.1 到 26.2，Forge 与 NeoForge 各自出包
+- 十三条版本轨道，从 1.20.1 到 26.3，Forge 与 NeoForge 各自出包
 - 一个 jar 同时带游戏内命令、命令行和崩溃后的独立窗口
 
 <img src="docs/banner.svg" alt="One BUG Among Us" width="420">
@@ -40,19 +40,32 @@
 
 它不猜。每条结论都带着出处：命中了哪条规则、哪一行日志、哪个栈帧、哪个 jar。
 
+## 2.1.0 新增了什么
+
+- **一个配置文件**：`config/oba/oba.properties`，第一次启动自动生成，全中文注释。卡顿诊断、弹窗、毛玻璃、转储、报告、规则库、模组接口各有开关，`-Doba.xxx` 可临时覆盖。
+- **主动诊断**：不再只等日志。`/oba probe` 直接看堆、回收器、Metaspace、死锁、BLOCKED 线程、每个 jar 的 Access Transformer、`hs_err_pid*`、重复 modId；进游戏 120 秒自己跑一次，之后每 10 分钟复查，结果写 `logs/oba-health-*.txt`。
+- **模组接口**：别的模组可以主动把自己碰到的错误告诉 OBA（`dev.oba.api`，无第三方依赖，OBA 不在时是空操作）。规范见 `docs/mod-api.md`。
+- **规则库**：`config/oba/rules/` 下的 TSV 决定「哪些行是噪音、哪些话怎么翻译」，`/oba rules reload` 热加载。归因前先用它过一遍：`skip` 丢行、`mask` 抹掉路径和数字。
+- **卡顿归因**：采样线上线程栈，按 tick 统计 p50/p95/p99 与最长一次；`/oba lag flame` 把折叠栈画进附属进程窗口，同时写 `OBAlag/OBAlag<时间>.md|.json`；`/oba lag alloc` 按模组排分配尖峰。
+- **内存转储**：`OBADump/` 下生成 WinDbg 能直接打开的 `.dmp`，可选只记线程、只记游戏内存、或全量；崩溃、疑似 GC 泄漏、手动三路触发。不改内存、不外传。
+- **崩溃后的窗口**：游戏退出后独立进程打开报告，默认按 Markdown 渲染，底栏直接开报告、游戏日志、OBA 日志、转储目录。
 ## 支持范围
 
 | Minecraft | 加载器 | Java | 产物 |
 |---|---|---|---|
-| 1.20.1 | Forge 47 线，构建时对 47.4.26 | 17 | `oba-mc1.20.1-forge-1.2.0.jar` |
-| 1.20.2 / 1.20.3 / 1.20.4 | Forge 49 线，构建时对 49.2.13 | 17 | `oba-mc1.20.2-1.20.4-forge-1.2.0.jar` |
-| 1.20.2 / 1.20.3 / 1.20.4 | NeoForge 20.2 线，构建时对 20.2.93 | 17 | `oba-mc1.20.2-1.20.4-1.2.0.jar` |
-| 1.20.6（Forge 没有 1.20.5） | Forge 50 线，构建时对 50.2.14 | 21 | `oba-mc1.20.5-1.20.6-forge-1.2.0.jar` |
-| 1.20.5 / 1.20.6 | NeoForge 20.5 线，构建时对 20.5.21-beta | 21 | `oba-mc1.20.5-1.20.6-1.2.0.jar` |
-| 1.21.1 | Forge 52 线，构建时对 52.1.20 | 21 | `oba-mc1.21.1-forge-1.2.0.jar` |
-| 1.21 ~ 1.21.x | NeoForge 21.1 线 | 21 | `oba-mc1.21.1-1.2.0.jar` |
-| 26.2 | Forge 26.2 线，构建时对 26.2-65.1.5 | 25 | `oba-mc26.2-forge-1.2.0.jar` |
-| 26.2 | NeoForge 26.2 线，构建时对 26.2.0.93 | 25 | `oba-mc26.2-1.2.0.jar` |
+| 1.20.1 | Forge 47 线，构建时对 47.4.26 | 17 | `oba-mc1.20.1-forge-2.1.0.jar` |
+| 1.20.2 / 1.20.3 / 1.20.4 | Forge 49 线，构建时对 49.2.13 | 17 | `oba-mc1.20.2-1.20.4-forge-2.1.0.jar` |
+| 1.20.2 / 1.20.3 / 1.20.4 | NeoForge 20.2 线，构建时对 20.2.93 | 17 | `oba-mc1.20.2-1.20.4-2.1.0.jar` |
+| 1.20.6（Forge 没有 1.20.5） | Forge 50 线，构建时对 50.2.14 | 21 | `oba-mc1.20.5-1.20.6-forge-2.1.0.jar` |
+| 1.20.5 / 1.20.6 | NeoForge 20.5 线，构建时对 20.5.21-beta | 21 | `oba-mc1.20.5-1.20.6-2.1.0.jar` |
+| 1.21.1 | Forge 52 线，构建时对 52.1.20 | 21 | `oba-mc1.21.1-forge-2.1.0.jar` |
+| 1.21 ~ 1.21.x | NeoForge 21.1 线 | 21 | `oba-mc1.21.1-2.1.0.jar` |
+| 26.2 | Forge 26.2 线，构建时对 26.2-65.1.5 | 25 | `oba-mc26.2-forge-2.1.0.jar` |
+| 26.1.2 | Forge 64 线，构建时对 26.1.2-64.1.6 | 25 | `oba-mc26.1.2-forge-2.1.0.jar` |
+| 26.1.2 | NeoForge 26.1.2 线，构建时对 26.1.2.130 | 25 | `oba-mc26.1.2-2.1.0.jar` |
+| 26.3 | Forge 66 线，构建时对 26.3-66.1.9 | 25 | `oba-mc26.3-forge-2.1.0.jar` |
+| 26.3 | NeoForge 26.3 线，构建时对 26.3.0.117 | 25 | `oba-mc26.3-2.1.0.jar` |
+| 26.2 | NeoForge 26.2 线，构建时对 26.2.0.93 | 25 | `oba-mc26.2-2.1.0.jar` |
 
 1.20.1 只有 Forge；1.20.2 到 1.21.x 每个区间 Forge 与 NeoForge 各一条；26.2 两条。同一区间的 Forge 与 NeoForge 版本共用一份引擎代码，只在适配层分开。
 
@@ -297,11 +310,11 @@ OBA 的处理是：客户端启动时用 `javaw -cp <同一个 jar>` 再起一�
 ## 命令行
 
 ```text
-java -jar oba-mc1.21.1-1.2.0.jar analyze <日志或目录>
-java -jar oba-mc1.21.1-1.2.0.jar mods <游戏目录>
-java -jar oba-mc1.21.1-1.2.0.jar mcreator <工程目录>
-java -jar oba-mc1.21.1-1.2.0.jar watch <游戏目录>
-java -jar oba-mc1.21.1-1.2.0.jar version
+java -jar oba-mc1.21.1-2.1.0.jar analyze <日志或目录>
+java -jar oba-mc1.21.1-2.1.0.jar mods <游戏目录>
+java -jar oba-mc1.21.1-2.1.0.jar mcreator <工程目录>
+java -jar oba-mc1.21.1-2.1.0.jar watch <游戏目录>
+java -jar oba-mc1.21.1-2.1.0.jar version
 ```
 
 `analyze` 不带路径时读当前目录的 `logs/latest.log` 与 `crash-reports/`。常用开关：`--json` 出机器可读

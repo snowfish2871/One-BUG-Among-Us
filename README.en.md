@@ -7,7 +7,7 @@ verdict — which mod, how sure, what to do next. It installs no drivers, edits 
 mod file.
 
 - Runs on the client and on a dedicated server; with no chat window the verdict goes to the console
-- Nine version tracks, 1.20.1 through 26.2, with separate Forge and NeoForge jars
+- Thirteen version tracks, 1.20.1 through 26.3, with separate Forge and NeoForge jars
 - One jar carries the in-game commands, the command line, and the post-crash window
 
 <img src="docs/banner.svg" alt="One BUG Among Us" width="420">
@@ -46,19 +46,32 @@ the stack frames land on a specific mod, and the two become one sentence plus an
 It does not guess. Every verdict carries its evidence: which rule matched, which log line, which
 frame, which jar.
 
+## What is new in 2.1.0
+
+- **One config file**: `config/oba/oba.properties`, written on first launch with comments. Lag profiling, dialogs, glass, dumps, reports, the rule pack and the mod API each have a switch; `-Doba.xxx` overrides for one run.
+- **Active diagnosis**: no longer log-only. `oba probe` (and `/oba probe`) reads heap, collectors, Metaspace, deadlocks, BLOCKED threads, every jar's Access Transformer, `hs_err_pid*`, duplicate mod ids; it runs once 120 s into a session, then every 10 minutes, and writes `logs/oba-health-*.txt`.
+- **Mod API**: other mods can report their own failures (`dev.oba.api`, no third-party deps, a no-op when OBA is absent). Spec in `docs/mod-api.md`.
+- **Rule pack**: TSVs under `config/oba/rules/` decide which lines are noise and how messages are phrased; `/oba rules reload` reloads them. Attribution runs after them: `skip` drops lines, `mask` hides paths and numbers.
+- **Lag attribution**: samples live thread stacks, keeps p50/p95/p99 and the worst tick, renders the collapsed stack into the companion window via `/oba lag flame` and writes `OBAlag/OBAlag<stamp>.md|.json`; `/oba lag alloc` ranks allocation spikes per mod.
+- **Memory dumps**: `OBADump/` gets `.dmp` files WinDbg opens directly, at thread, game-memory or full level, triggered by a crash, a suspected leak, or on demand. It never writes to memory and never sends anything out.
+- **Window after a crash**: a separate process opens the report, Markdown by default, with buttons for the report, game log, OBA log and dump folder.
 ## Supported versions
 
 | Minecraft | Loader | Java | Artifact |
 |---|---|---|---|
-| 1.20.1 | Forge, 47 line, built against 47.4.26 | 17 | `oba-mc1.20.1-forge-1.2.0.jar` |
-| 1.20.2 / 1.20.3 / 1.20.4 | Forge, 49 line, built against 49.2.13 | 17 | `oba-mc1.20.2-1.20.4-forge-1.2.0.jar` |
-| 1.20.2 / 1.20.3 / 1.20.4 | NeoForge, 20.2 line, built against 20.2.93 | 17 | `oba-mc1.20.2-1.20.4-1.2.0.jar` |
-| 1.20.6 (Forge never shipped 1.20.5) | Forge, 50 line, built against 50.2.14 | 21 | `oba-mc1.20.5-1.20.6-forge-1.2.0.jar` |
-| 1.20.5 / 1.20.6 | NeoForge, 20.5 line, built against 20.5.21-beta | 21 | `oba-mc1.20.5-1.20.6-1.2.0.jar` |
-| 1.21.1 | Forge, 52 line, built against 52.1.20 | 21 | `oba-mc1.21.1-forge-1.2.0.jar` |
-| 1.21 – 1.21.x | NeoForge, 21.1 line | 21 | `oba-mc1.21.1-1.2.0.jar` |
-| 26.2 | Forge, 26.2 line, built against 26.2-65.1.5 | 25 | `oba-mc26.2-forge-1.2.0.jar` |
-| 26.2 | NeoForge, 26.2 line, built against 26.2.0.93 | 25 | `oba-mc26.2-1.2.0.jar` |
+| 1.20.1 | Forge, 47 line, built against 47.4.26 | 17 | `oba-mc1.20.1-forge-2.1.0.jar` |
+| 1.20.2 / 1.20.3 / 1.20.4 | Forge, 49 line, built against 49.2.13 | 17 | `oba-mc1.20.2-1.20.4-forge-2.1.0.jar` |
+| 1.20.2 / 1.20.3 / 1.20.4 | NeoForge, 20.2 line, built against 20.2.93 | 17 | `oba-mc1.20.2-1.20.4-2.1.0.jar` |
+| 1.20.6 (Forge never shipped 1.20.5) | Forge, 50 line, built against 50.2.14 | 21 | `oba-mc1.20.5-1.20.6-forge-2.1.0.jar` |
+| 1.20.5 / 1.20.6 | NeoForge, 20.5 line, built against 20.5.21-beta | 21 | `oba-mc1.20.5-1.20.6-2.1.0.jar` |
+| 1.21.1 | Forge, 52 line, built against 52.1.20 | 21 | `oba-mc1.21.1-forge-2.1.0.jar` |
+| 1.21 – 1.21.x | NeoForge, 21.1 line | 21 | `oba-mc1.21.1-2.1.0.jar` |
+| 26.2 | Forge, 26.2 line, built against 26.2-65.1.5 | 25 | `oba-mc26.2-forge-2.1.0.jar` |
+| 26.1.2 | Forge, 64 line, built against 26.1.2-64.1.6 | 25 | `oba-mc26.1.2-forge-2.1.0.jar` |
+| 26.1.2 | NeoForge, 26.1.2 line, built against 26.1.2.130 | 25 | `oba-mc26.1.2-2.1.0.jar` |
+| 26.3 | Forge, 66 line, built against 26.3-66.1.9 | 25 | `oba-mc26.3-forge-2.1.0.jar` |
+| 26.3 | NeoForge, 26.3 line, built against 26.3.0.117 | 25 | `oba-mc26.3-2.1.0.jar` |
+| 26.2 | NeoForge, 26.2 line, built against 26.2.0.93 | 25 | `oba-mc26.2-2.1.0.jar` |
 
 1.20.1 is Forge only. From 1.20.2 to 1.21.x every range ships both a Forge and a NeoForge track, and
 26.2 ships two. Forge and NeoForge tracks in the same range share the engine code and differ only in
@@ -352,11 +365,11 @@ crash: `java -cp <jar> dev.oba.companion.CompanionMain --demo`.
 ## Command line
 
 ```text
-java -jar oba-mc1.21.1-1.2.0.jar analyze <log or directory>
-java -jar oba-mc1.21.1-1.2.0.jar mods <game directory>
-java -jar oba-mc1.21.1-1.2.0.jar mcreator <project directory>
-java -jar oba-mc1.21.1-1.2.0.jar watch <game directory>
-java -jar oba-mc1.21.1-1.2.0.jar version
+java -jar oba-mc1.21.1-2.1.0.jar analyze <log or directory>
+java -jar oba-mc1.21.1-2.1.0.jar mods <game directory>
+java -jar oba-mc1.21.1-2.1.0.jar mcreator <project directory>
+java -jar oba-mc1.21.1-2.1.0.jar watch <game directory>
+java -jar oba-mc1.21.1-2.1.0.jar version
 ```
 
 `analyze` with no argument reads `logs/latest.log` and `crash-reports/` from the working directory.
