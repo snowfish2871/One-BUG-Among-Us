@@ -358,9 +358,9 @@ versions/<轨道>/                        每条轨道自包含的构建目录
 - 崩在 OBA 构造之前（模组发现、依赖校验就失败）既没有窗口也没有报告。下一次启动才会从 `crash-reports/` 补读。
 - 归因靠栈帧和规则，逻辑层抖出来的一句「NPE」如果四个帧全落在 Minecraft 自己的代码里，只能给建议，指不到模组。
 - 看门狗依赖 tick 事件：`ServerTickEvent$Post` 与 `TickEvent$ServerTickEvent` 两个类名都探不到时，会在日志里打一行告警并停用卡死检测，其余功能照常。九条轨道目前都探到了。
-- 26.1 与 26.3 没有出包。
+- 26.1.2 到 26.3 的fabric没有出包，暂未完工，可以自行构建使用。
 - 服务端加载的是 NeoForge 26.2 自带的一串 appender 报错（netty 找不到 kqueue/epoll 原生库），OBA 不会把它算成崩溃，但它会出现在日志里。
 
 ## 许可
 
-GPL-3.0-only
+GPL-3.0-only
