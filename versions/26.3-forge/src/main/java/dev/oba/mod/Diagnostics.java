@@ -4,6 +4,7 @@ package dev.oba.mod;
 import dev.oba.core.Analyzer;
 import dev.oba.core.ClassIndex;
 import dev.oba.core.Diagnosis;
+import dev.oba.core.LineWindow;
 import dev.oba.core.LogAnalyzer;
 import dev.oba.core.LogWatcher;
 import dev.oba.core.Lang;
@@ -19,6 +20,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.ArrayDeque;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -26,6 +28,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -34,18 +37,25 @@ import java.util.function.Consumer;
 public final class Diagnostics {
 
     private static final int LOG_WINDOW = 400;
+    // 要紧的行（错误、致命、异常栈帧）单独留的额度。普通 INFO 再怎么刷也挤不掉它们
+    private static final int IMPORTANT_WINDOW = 2000;
     private static final long DEBOUNCE_MILLIS = 2500L;
 
     private static Diagnostics instance;
 
-    private final LogWatcher.RingBuffer window = new LogWatcher.RingBuffer(LOG_WINDOW);
+    private final LineWindow window = new LineWindow(LOG_WINDOW, IMPORTANT_WINDOW);
     private final ScheduledExecutorService scheduler =
             Executors.newSingleThreadScheduledExecutor(r -> {
                 Thread t = new Thread(r, "Oba-analyser");
                 t.setDaemon(true);
+                // 启动期给分析线程提两级：别的模组还在构造函数里打日志，
+                // 采集到的错误要尽快跟上分析，不能排在普通后台线程后面等 CPU
+                t.setPriority(Math.min(Thread.MAX_PRIORITY, Thread.NORM_PRIORITY + 2));
                 return t;
             });
-    private final AtomicBoolean analysisQueued = new AtomicBoolean(false);
+    // 排队中的那次分析：去抖排的可以立刻被 FATAL 顶掉，换成「马上分析」
+    private final Object schedLock = new Object();
+    private volatile ScheduledFuture<?> pendingAnalysis;
     private final AtomicInteger capturedErrors = new AtomicInteger();
     private final AtomicInteger capturedFatals = new AtomicInteger();
     private final List<String> recentVerdicts = new ArrayList<>();
@@ -327,6 +337,8 @@ public final class Diagnostics {
         java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(threads, r -> {
             Thread t = new Thread(r, "oba-index");
             t.setDaemon(true);
+            // 建索引同样提优先级：它越早做完，致命错误的结论就能越早补上
+            t.setPriority(Math.min(Thread.MAX_PRIORITY, Thread.NORM_PRIORITY + 2));
             return t;
         });
         try {
@@ -394,39 +406,117 @@ public final class Diagnostics {
 
     // 收日志
 
-    // 每采集到一行就会调一次，所以这里要便宜
+    // 每采集到一行就会调一次，所以这里要便宜。
+    //
+    // source 说明这行是从哪条路来的： "appender"（进程内的 log4j 采集器）
+    // 还是 "watcher"（盯 logs/latest.log 的文件监听）。两条路默认都开着，
+    // 同一条日志会各来一份：appender 给的是消息正文，文件那行还带着
+    // [时间] [线程/级别] [logger/] 前缀，直接比字符串对不上。
+    // 两路都进窗口的话，同一段栈帧会被数两次，分数虚高一截（审查实测 55% 变 99%）。
+    // 所以按「去掉前缀之后的正文」在 8 秒内做跨来源去重，后到的那份不再进窗口。
     public void onLogLine(String line, boolean error, boolean fatal) {
+        onLogLine(line, error, fatal, "appender");
+    }
+
+    public void onLogLine(String line, boolean error, boolean fatal, String source) {
         if (line == null || line.isEmpty()) {
             return;
         }
         if (isSelfOutput(line)) {
             return;
         }
-        window.add(line);
+        String src = source == null ? "appender" : source;
+        // appender 一条消息里可能带好几个换行（异常消息本身带换行），文件那边逐行来
+        for (String part : line.split("\r\n|\n|\r", -1)) {
+            if (part.isEmpty() || isSelfOutput(part)) {
+                continue;
+            }
+            if (isDuplicateFromOtherSource(part, src)) {
+                continue;
+            }
+            acceptLine(part, error, fatal);
+        }
+    }
+
+    // 收下一行：进窗口、记数、按严重程度排分析
+    private void acceptLine(String line, boolean error, boolean fatal) {
+        window.add(line, error || fatal || looksLikeStackLine(line));
         if (error) {
             capturedErrors.incrementAndGet();
         }
         if (fatal) {
             capturedFatals.incrementAndGet();
+            if (armed) {
+                // 已经是致命错误，多半马上就崩了。等去抖动可能等不到进程退出，
+                // 所以立刻出一份结论。注意只能排到分析线程上：这里是 log4j 的
+                // appender 线程，直接跑分析会把整个游戏的日志写盘堵住
+                scheduleImmediateAnalysis();
+            } else {
+                // 索引还没建好就出错了。这时候分析只会得到一份"没有栈帧能归属到模组"的
+                // 结论，先记下来，等索引建好再补一次
+                verdictPending = true;
+            }
+            return;
         }
-        if (fatal && armed) {
-            // 已经是致命错误，多半马上就崩了。等去抖动可能等不到进程退出，
-            // 所以立刻出一份结论，别把这次运行白丢。
-            // 注意只能排到分析线程上：这里是 log4j 的 appender 线程，
-            // 直接在这儿跑分析会把整个游戏的日志写盘堵住 —— 实机就是这么卡死的
-            scheduleImmediateAnalysis();
-        } else if (error) {
+        if (error) {
             // 不一定致命但也是错误的行同样值得看一眼，靠去抖动让一串报错只出一份报告。
             // 但每帧都刷的同一条错误不能这么算：只累计次数，不再排分析
             if (isRepeat(line)) {
                 suppressedErrorLines++;
-            } else {
+            } else if (!dev.oba.config.ObaConfig.get().bool("diag.log.fatalOnly", false)) {
+                // diag.log.fatalOnly=true：ERROR 行照样进窗口，但不排队分析，只等 FATAL
                 scheduleAnalysis();
             }
-        } else if (fatal) {
-            // 索引还没建好就出错了。这时候分析只会得到一份"没有栈帧能归属到模组"的
-            // 结论，先记下来，等索引建好再补一次
-            verdictPending = true;
+        }
+    }
+
+    // 异常栈里那些以 tab 开头的帧、Caused by / Suppressed 行，也是要留下来的证据
+    private static boolean looksLikeStackLine(String line) {
+        return line.startsWith("\tat ") || line.startsWith("Caused by:") || line.startsWith("Suppressed:")
+                || line.startsWith("\t... ") || line.startsWith("... ") || line.startsWith("at ");
+    }
+
+    // 跨来源去重用的最近记录
+    private static final long CROSS_SOURCE_WINDOW_MILLIS = 8000L;
+    private static final int CROSS_SOURCE_MAX = 4000;
+
+    private record SeenLine(String norm, String source, long at) {
+    }
+
+    private final java.util.ArrayDeque<SeenLine> seenLines = new java.util.ArrayDeque<>();
+    private final Object seenLock = new Object();
+
+    // 去掉 [时间] [线程/级别] [logger/] 前缀后的正文。appender 给的本来就是正文，
+    // 文件里那行去掉前缀也应该得到同一串字，这样两条路才对得上
+    static String normLine(String line) {
+        String s = LOG_PREFIX_PATTERN.matcher(line).replaceFirst("");
+        while (s.startsWith(":") || s.startsWith(" ")) {
+            s = s.substring(1);
+        }
+        return s.trim();
+    }
+
+    // 另一路在 8 秒内已经收过这行正文的话返回 true，并顺手把这次也记下
+    private boolean isDuplicateFromOtherSource(String line, String source) {
+        String norm = normLine(line);
+        if (norm.isEmpty()) {
+            return false;
+        }
+        long now = System.currentTimeMillis();
+        synchronized (seenLock) {
+            while (!seenLines.isEmpty() && now - seenLines.peekFirst().at() > CROSS_SOURCE_WINDOW_MILLIS) {
+                seenLines.pollFirst();
+            }
+            for (SeenLine s : seenLines) {
+                if (!s.source().equals(source) && s.norm().equals(norm)) {
+                    return true;
+                }
+            }
+            seenLines.addLast(new SeenLine(norm, source, now));
+            while (seenLines.size() > CROSS_SOURCE_MAX) {
+                seenLines.pollFirst();
+            }
+            return false;
         }
     }
 
@@ -464,12 +554,17 @@ public final class Diagnostics {
         armed = true;
         if (verdictPending) {
             verdictPending = false;
-            runAnalysis();
+            scheduleImmediateAnalysis();
         }
     }
 
     private void runAnalysis() {
+        if (!armed) {
+            return;
+        }
         if (!analysisRunning.compareAndSet(false, true)) {
+            // 上一次还没跑完。这次不能丢，稍后重试
+            scheduler.schedule(this::runAnalysis, 200L, TimeUnit.MILLISECONDS);
             return;
         }
         try {
@@ -481,28 +576,32 @@ public final class Diagnostics {
             output.accept(Oba.LOG_PREFIX + Lang.get("mod.analysisFailed", t));
         } finally {
             analysisRunning.set(false);
+            if (verdictPending) {
+                verdictPending = false;
+                scheduleImmediateAnalysis();
+            }
         }
     }
 
-    // 致命错误要走这条：只负责排到分析线程，调用方（log4j 的 appender 线程）立刻返回
+    // 致命错误要走这条：只负责排到分析线程，调用方（log4j 的 appender 线程）立刻返回。
+    // 去抖排着的那次如果还没开始，直接取消换成「马上」—— 否则 FATAL 会被
+    // 2.5 秒前那条 ERROR 的去抖压住，进程退出前可能根本等不到结论
     private void scheduleImmediateAnalysis() {
-        if (!analysisQueued.compareAndSet(false, true)) {
-            return;
+        synchronized (schedLock) {
+            if (pendingAnalysis != null) {
+                pendingAnalysis.cancel(false);
+            }
+            pendingAnalysis = scheduler.schedule(this::runAnalysis, 0L, TimeUnit.MILLISECONDS);
         }
-        scheduler.schedule(() -> {
-            analysisQueued.set(false);
-            runAnalysis();
-        }, 0L, TimeUnit.MILLISECONDS);
     }
 
     private void scheduleAnalysis() {
-        if (!analysisQueued.compareAndSet(false, true)) {
-            return;
+        synchronized (schedLock) {
+            if (pendingAnalysis != null && !pendingAnalysis.isDone() && !pendingAnalysis.isCancelled()) {
+                return;
+            }
+            pendingAnalysis = scheduler.schedule(this::runAnalysis, DEBOUNCE_MILLIS, TimeUnit.MILLISECONDS);
         }
-        scheduler.schedule(() -> {
-            analysisQueued.set(false);
-            runAnalysis();
-        }, DEBOUNCE_MILLIS, TimeUnit.MILLISECONDS);
     }
 
     // 用引擎跑一遍当前日志窗口。
@@ -725,10 +824,13 @@ public final class Diagnostics {
     // F3+C 那种手动调试崩溃完全不经过日志：异常不走 log4j2，聊天栏和 latest.log
     // 里一个字都没有，只有 crash-reports 下多了一个文件。不在退出时补这一刀，
     // 这类崩溃就只能被整个漏掉。
-    public void pickUpNewCrashReports() {
+    public Diagnosis.Report pickUpNewCrashReports() {
+        Diagnosis.Report picked = null;
         for (Path crash : reporter.newCrashReports()) {
             try {
                 Diagnosis.Report report = analyzeFile(crash);
+                picked = report;
+                applySeverityFloor(report);
                 Path written = reporter.write(report, Lang.get("report.reason.newCrash"));
                 output.accept(Oba.LOG_PREFIX + Lang.get("report.crashFound", crash));
                 if (written != null) {
@@ -739,6 +841,7 @@ public final class Diagnostics {
                         + Lang.get("report.crashFailed", crash, String.valueOf(t)));
             }
         }
+        return picked;
     }
 
     // 手动把最近一份报告写进 logs 目录，游戏内命令用。
@@ -752,14 +855,29 @@ public final class Diagnostics {
 
     // 游戏退出时兜底写一份，保证这次会话的诊断结果留得下来。
     public void writeReportOnExit() {
+        dev.oba.config.ObaConfig cfg = dev.oba.config.ObaConfig.get();
+        // report.onExit=false 就别写了：模板里列了这个开关，但之前没人读它
+        if (!cfg.bool("report.onExit", true)) {
+            return;
+        }
         // 先看有没有新崩溃报告。日志里什么都抓不到的那种（比如 F3+C），
         // 以及模组加载阶段只把栈帧写进报告文件、日志里只有一行的那种，
-        // 都只能靠这一步补上
-        pickUpNewCrashReports();
-        Diagnosis.Report report = lastReport;
-        // 最后一次分析没点出元凶、但之前点出过，就写之前那一份
-        if ((report == null || report.primarySuspect() == null) && culpritReport != null) {
-            report = culpritReport;
+        // 都只能靠这一步补上。diag.log=false 表示整条日志诊断链路关掉，这一步也跳过
+        Diagnosis.Report picked = cfg.bool("diag.log", true)
+                ? pickUpNewCrashReports()
+                : null;
+        Diagnosis.Report report;
+        if (picked != null) {
+            // 这一次运行新落下来的崩溃报告（F3+C 手动崩溃、加载阶段崩掉）就是本次的结论。
+            // 以前这里还会拿 culpritReport 兜底，结果旧故障把新崩溃顶掉了：
+            // F3+C 报告明明没有指向模组，磁盘上却写成上一次的元凶
+            report = picked;
+        } else {
+            report = lastReport;
+            // 最后一次分析没点出元凶、但之前点出过，就写之前那一份
+            if ((report == null || report.primarySuspect() == null) && culpritReport != null) {
+                report = culpritReport;
+            }
         }
         if (report == null) {
             // 什么都没分析过（比如刚进主菜单就退出），这时才真的没东西可写。
@@ -768,10 +886,46 @@ public final class Diagnostics {
             // 那样会把最有用的一份报告挡掉
             return;
         }
+        applySeverityFloor(report);
         Path written = reporter.writeOnShutdown(report);
         if (written != null) {
             output.accept(Oba.LOG_PREFIX + Lang.get("report.written", written));
         }
+    }
+
+    // report.minSeverity：低于这个级别的问题不进报告文件（默认 warn）。
+    // 模板里早就有这个键，可之前写报告时根本不看它。等级越靠前越严重
+    private static int severityRank(Diagnosis.Severity s) {
+        if (s == null) {
+            return 3;
+        }
+        switch (s) {
+            case FATAL: return 0;
+            case ERROR: return 1;
+            case WARN: return 2;
+            default: return 3;
+        }
+    }
+
+    private static int severityFloorRank(String floor) {
+        if (floor == null) {
+            return 2;
+        }
+        switch (floor.trim().toLowerCase(java.util.Locale.ROOT)) {
+            case "fatal": return 0;
+            case "error": return 1;
+            case "info": case "debug": return 3;
+            default: return 2;
+        }
+    }
+
+    static void applySeverityFloor(Diagnosis.Report report) {
+        if (report == null || report.issues().isEmpty()) {
+            return;
+        }
+        int floor = severityFloorRank(
+                dev.oba.config.ObaConfig.get().text("report.minSeverity", "warn"));
+        report.issues().removeIf(i -> severityRank(i.severity()) > floor);
     }
 
     // 报告会写到哪，状态命令里显示用。
@@ -854,10 +1008,13 @@ public final class Diagnostics {
                 if (isSelfOutput(event.line())) {
                     return;
                 }
-                window.add(event.line());
-                if (event.isIssue() && event.issue().severity() == Diagnosis.Severity.FATAL) {
-                    scheduleAnalysis();
-                }
+                // 和进程内采集器走同一条路径：同一事件会在 8 秒内被两路
+                // 各交一次（appender 一条含多行，文件逐行），由 onLogLine 里的跨来源
+                // 去重挡掉后到的那份；两路都直塞窗口的话，栈帧会被数两遍
+                Diagnosis.Severity sev = event.isIssue() ? event.issue().severity() : null;
+                boolean fatal = sev == Diagnosis.Severity.FATAL;
+                boolean error = sev == Diagnosis.Severity.ERROR || fatal;
+                onLogLine(event.line(), error, fatal, "watcher");
             }, 400);
             watcher.startDaemon("Oba-logwatch");
             watchers.add(watcher);

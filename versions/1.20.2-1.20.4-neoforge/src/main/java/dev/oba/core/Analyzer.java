@@ -221,12 +221,25 @@ public final class Analyzer {
         // 把日志串成时间线：出事当时和出事之前，各个模组分别做了什么
         report.setTimeline(buildTimeline(text, index, opt.byModId));
 
+        // 一次故障事件 = 一个根异常，加上它上面的日志头和它自己的栈帧。
+        // 同一份日志里先后出现好几件事时，只把涉事的那一件交给归属打分：
+        // 早先已经恢复的错误不该再替这次崩溃背锅
+        List<Incident> incidents = splitIncidents(text, scan.parsed());
+        Incident primaryIncident = chooseIncident(incidents);
+        boolean multi = incidents.size() > 1;
+        Set<StackTraceParser.ThrowableInfo> primaryRoots = new LinkedHashSet<>(primaryIncident.roots());
+        String evidenceText = multi ? sliceLines(text, primaryIncident.fromLine(), primaryIncident.toLine()) : text;
+        report.environment().put("__incidents", String.valueOf(incidents.size()));
+
         Map<ModSource, Diagnosis.Finding> findings = new LinkedHashMap<>();
         int attributed = 0;
         Set<String> unmatchedRoots = new LinkedHashSet<>();
 
         // 1. 归属栈帧
         for (StackTraceParser.ThrowableInfo t : scan.parsed().roots()) {
+            if (!primaryRoots.contains(t)) {
+                continue;
+            }
             for (StackTraceParser.ThrowableInfo inChain : t.chain()) {
                 int depth = inChain.depth();
                 boolean rootCause = inChain.cause().isEmpty();
@@ -235,7 +248,8 @@ public final class Analyzer {
                     if (frame.elided() || StackTraceParser.isVanillaOrLoader(frame.className())) {
                         continue;
                     }
-                    ClassIndex.Match match = index.resolve(frame.className());
+                    ClassIndex.Match match = index.resolve(frame.className(),
+                            frame.moduleName(), frame.moduleVersion(), frame.jarHint());
                     if (match == null) {
                         unmatchedRoots.add(rootOf(frame.className()));
                         continue;
@@ -250,26 +264,44 @@ public final class Analyzer {
                     if (!rootCause) {
                         weight *= 0.45;
                     }
-                    if (match.confidence() >= 0.999) {
+                    if (match.ambiguous()) {
+                        // 同名类撞车又没线索可消歧：只算半个证据，也不能靠"链上第一个帧"加分
+                        weight *= 0.55;
+                    } else if (match.confidence() >= 0.999) {
                         weight *= 1.25;
                     } else {
                         weight *= match.confidence() + 0.4;
                     }
-                    if (firstInChain && frame.hasLineNumber()) {
+                    // 首帧加分只给「类名精确命中」的证据；包前缀那种弱匹配不能靠
+                    // 栈顶位置就把置信度抬到「高」
+                    if (firstInChain && frame.hasLineNumber() && !match.ambiguous()
+                            && match.confidence() >= 0.999) {
                         weight += rootCause ? 0.85 : 0.35;
                         firstInChain = false;
                     }
                     f.addScore(weight);
+                    // 证据行号用帧在原始日志里的那一行，不是异常表头所在行：
+                    // 报告里的「第几行」要能直接对上日志文件
+                    int evLine = frame.logLine() > 0 ? frame.logLine() : inChain.startLine();
+                    java.util.List<Object> evValues = new java.util.ArrayList<>();
+                    evValues.add(frame.location());
+                    if (match.ambiguous()) {
+                        evValues.addAll(match.candidates());
+                    }
                     f.addEvidence(Diagnosis.Evidence.at("frame.owner",
                             rootCause ? "evidence.frame.root" : "evidence.frame.outer",
-                            java.util.List.of(frame.location()),
-                            weight, inChain.startLine(), frame.location()));
+                            evValues, weight, evLine, frame.location()));
                 }
             }
         }
 
         // 2. 规则命中的问题
         for (Diagnosis.KnownIssue issue : scan.issues()) {
+            if (multi && issue.line() > 0
+                    && (issue.line() < primaryIncident.fromLine() || issue.line() > primaryIncident.toLine())) {
+                // 别的故障的规则命中不进这份报告，免得串台
+                continue;
+            }
             ModSource blamed = issue.source();
             if (blamed == null) {
                 for (String suspect : issue.suspects()) {
@@ -303,7 +335,7 @@ public final class Analyzer {
                     continue;
                 }
                 MentionProbe p = MentionProbe.of(id);
-                if (p.mentions(text)) {
+                if (p.mentions(evidenceText)) {
                     Diagnosis.Finding f = findings.get(s);
                     if (f != null) {
                         f.addScore(0.15);
@@ -357,8 +389,15 @@ public final class Analyzer {
             report.findings().addAll(trimmed);
         }
 
-        report.setRootCauseHeadline(scan.parsed().roots().stream().findFirst()
-                .map(StackTraceParser.ThrowableInfo::headline).orElse(""));
+        // 根因标题取「被选中事件的主链最内层」：外层异常只是场景，不是根因
+        String rootHeadline = "";
+        for (StackTraceParser.ThrowableInfo t : primaryRoots) {
+            if (!t.headline().isEmpty()) {
+                rootHeadline = t.rootHeadline();
+                break;
+            }
+        }
+        report.setRootCauseHeadline(rootHeadline);
 
         if (report.scannedMods().isEmpty() && opt.index != null && !opt.index.sources().isEmpty()) {
             report.scannedMods().addAll(opt.index.sources());
@@ -778,6 +817,122 @@ public final class Analyzer {
             return className;
         }
         return segs[0] + "." + segs[1];
+    }
+
+    // ---- 故障事件切分 ------------------------------------------------------
+
+    /** 一段连续的日志：它上面的日志头（带级别）、异常链和栈帧。 */
+    public record Incident(int fromLine, int toLine, Diagnosis.Severity severity,
+                           List<StackTraceParser.ThrowableInfo> roots) {
+    }
+
+    private static final java.util.regex.Pattern LOG_HEADER = java.util.regex.Pattern.compile(
+            "^\\s*\\[[^\\]]{1,80}\\]\\s+\\[[^\\]]+/(?:TRACE|DEBUG|INFO|WARN|ERROR|FATAL)\\]\\s*.*");
+    private static final java.util.regex.Pattern FATAL_MARK =
+            java.util.regex.Pattern.compile("(?:/FATAL\\]|\\bFATAL\\b)");
+    private static final java.util.regex.Pattern ERROR_MARK =
+            java.util.regex.Pattern.compile("(?:/ERROR\\]|\\bERROR\\b)");
+    private static final java.util.regex.Pattern WARN_MARK =
+            java.util.regex.Pattern.compile("(?:/WARN\\]|\\bWARN\\b)");
+
+    /**
+     * 把日志切成几次独立的故障。每条异常根属于离它最近的那条日志头；
+     * 挨着同一个日志头的几条根算同一次故障（比如一个异常带了三层 cause）。
+     */
+    static List<Incident> splitIncidents(String text, StackTraceParser.Parsed parsed) {
+        String[] lines = text.split("\r\n|\n|\r", -1);
+        List<StackTraceParser.ThrowableInfo> roots = parsed == null ? List.of() : parsed.roots();
+        if (roots.isEmpty()) {
+            return List.of(new Incident(1, Math.max(1, lines.length),
+                    severityOf(lines, 1, lines.length), List.of()));
+        }
+        List<Incident> out = new ArrayList<>();
+        int i = 0;
+        while (i < roots.size()) {
+            int from = boundaryBefore(lines, Math.max(1, roots.get(i).startLine()));
+            int j = i + 1;
+            while (j < roots.size()
+                    && boundaryBefore(lines, Math.max(1, roots.get(j).startLine())) <= from) {
+                j++;
+            }
+            int to = j < roots.size()
+                    ? Math.max(from, boundaryBefore(lines, Math.max(1, roots.get(j).startLine())) - 1)
+                    : lines.length;
+            out.add(new Incident(from, Math.max(from, to), severityOf(lines, from, to),
+                    List.copyOf(roots.subList(i, j))));
+            i = j;
+        }
+        return out;
+    }
+
+    // 这条异常根往上最近的日志头在哪一行（1 起算）；找不到就从第一行算起
+    private static int boundaryBefore(String[] lines, int rootLine) {
+        for (int i = Math.min(rootLine - 2, lines.length - 1); i >= 0; i--) {
+            if (lines[i] != null && LOG_HEADER.matcher(lines[i]).matches()) {
+                return i + 1;
+            }
+        }
+        return 1;
+    }
+
+    // 这一段的级别：FATAL > ERROR > WARN > INFO
+    private static Diagnosis.Severity severityOf(String[] lines, int from, int to) {
+        boolean fatal = false;
+        boolean error = false;
+        boolean warn = false;
+        for (int i = Math.max(0, from - 1); i < Math.min(lines.length, to); i++) {
+            String line = lines[i];
+            if (line == null || line.isEmpty()) {
+                continue;
+            }
+            if (FATAL_MARK.matcher(line).find()) {
+                fatal = true;
+            } else if (ERROR_MARK.matcher(line).find()) {
+                error = true;
+            } else if (WARN_MARK.matcher(line).find()) {
+                warn = true;
+            }
+        }
+        if (fatal) {
+            return Diagnosis.Severity.FATAL;
+        }
+        if (error) {
+            return Diagnosis.Severity.ERROR;
+        }
+        if (warn) {
+            return Diagnosis.Severity.WARN;
+        }
+        return Diagnosis.Severity.INFO;
+    }
+
+    // 只把最后一次致命事件当主角；没有致命的就是最后一次报错
+    private static Incident chooseIncident(List<Incident> incidents) {
+        Incident fatal = null;
+        Incident error = null;
+        for (Incident in : incidents) {
+            if (in.severity() == Diagnosis.Severity.FATAL) {
+                fatal = in;
+            } else if (in.severity() == Diagnosis.Severity.ERROR) {
+                error = in;
+            }
+        }
+        if (fatal != null) {
+            return fatal;
+        }
+        if (error != null) {
+            return error;
+        }
+        return incidents.get(0);
+    }
+
+    private static String sliceLines(String text, int fromLine, int toLine) {
+        String[] lines = text.split("\r\n|\n|\r", -1);
+        int from = Math.max(0, fromLine - 1);
+        int to = Math.min(lines.length, toLine);
+        if (from >= to) {
+            return text;
+        }
+        return String.join("\n", java.util.Arrays.copyOfRange(lines, from, to));
     }
 
     private record MentionProbe(String needle) {

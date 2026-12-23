@@ -34,7 +34,18 @@ public final class StackTraceParser {
             boolean elided,
             int elidedCount,
             String raw,
-            ThrowableInfo owner) {
+            ThrowableInfo owner,
+            int logLine,
+            String moduleName,
+            String moduleVersion,
+            String jarHint) {
+
+        // 线程转储那边只关心方法名，没有原文行号和模块提示
+        public Frame(String className, String methodName, String sourceFile, int lineNumber,
+                     boolean nativeMethod, boolean elided, int elidedCount, String raw, ThrowableInfo owner) {
+            this(className, methodName, sourceFile, lineNumber, nativeMethod, elided, elidedCount,
+                    raw, owner, 0, "", "", "");
+        }
 
         public String location() {
             if (nativeMethod) {
@@ -62,6 +73,8 @@ public final class StackTraceParser {
         private ThrowableInfo cause;
         private final List<Frame> frames = new ArrayList<>();
         private final List<String> annotations = new ArrayList<>();
+        // 被抑制的异常（try-with-resources 清理失败之类）不算在主因链里
+        private final List<ThrowableInfo> suppressed = new ArrayList<>();
         private final int startLine;
 
         ThrowableInfo(String exceptionClass, String message, int depth, int startLine) {
@@ -116,6 +129,10 @@ public final class StackTraceParser {
             return annotations;
         }
 
+        public List<ThrowableInfo> suppressed() {
+            return suppressed;
+        }
+
         // 这个异常在文档里的起始行号，从 1 开始
         public int startLine() {
             return startLine;
@@ -144,13 +161,32 @@ public final class StackTraceParser {
             return exceptionClass + (message.isEmpty() ? "" : ": " + message);
         }
 
+        // 主链最内层那个有消息的节点。根因没有消息时不能拿一个空标题交差
+        public ThrowableInfo deepestInformative() {
+            ThrowableInfo cur = this;
+            ThrowableInfo best = this;
+            while (cur != null) {
+                if (!cur.message.isEmpty()) {
+                    best = cur;
+                }
+                cur = cur.cause;
+            }
+            return best;
+        }
+
+        // 根因标题：主链最内层，不是外层包装
+        public String rootHeadline() {
+            return deepestInformative().headline();
+        }
+
         @Override
         public String toString() {
             return headline() + " (" + frames.size() + " frames)";
         }
     }
 
-    public record Parsed(List<ThrowableInfo> throwables, List<Frame> allFrames, int totalLines) {
+    public record Parsed(List<ThrowableInfo> throwables, List<ThrowableInfo> suppressed,
+                         List<Frame> allFrames, int totalLines) {
         public List<ThrowableInfo> roots() {
             return throwables;
         }
@@ -167,6 +203,7 @@ public final class StackTraceParser {
     // 解析任意一段日志或崩溃报告
     public static Parsed parse(String text) {
         List<ThrowableInfo> roots = new ArrayList<>();
+        List<ThrowableInfo> suppressedRoots = new ArrayList<>();
         List<Frame> allFrames = new ArrayList<>();
         String[] lines = text.split("\r\n|\n|\r", -1);
 
@@ -181,7 +218,7 @@ public final class StackTraceParser {
             String line = lines[i];
             Matcher fm = FRAME.matcher(line);
             if (fm.matches()) {
-                Frame f = parseFrame(fm.group(1), fm.group(2).trim(), line, lastThrowable);
+                Frame f = parseFrame(fm.group(1), fm.group(2).trim(), line, lastThrowable, i + 1);
                 if (f != null) {
                     buffer.add(f);
                     allFrames.add(f);
@@ -190,7 +227,8 @@ public final class StackTraceParser {
             }
 
             if (line.contains("... ") && line.trim().endsWith(" more")) {
-                Frame f = new Frame("<elided>", "", null, 0, false, true, parseElided(line), line, null);
+                Frame f = new Frame("<elided>", "", null, 0, false, true, parseElided(line), line, null,
+                        i + 1, "", "", "");
                 buffer.add(f);
                 allFrames.add(f);
                 continue;
@@ -198,6 +236,7 @@ public final class StackTraceParser {
 
             Matcher em = EXCEPTION_HEADER.matcher(line);
             boolean causeMarker = isCauseMarker(line);
+            boolean suppressedMarker = isSuppressedMarker(line);
             String exClass = null;
             String msg = null;
             if (em.matches() && (causeMarker || mentionsThrowable(line))) {
@@ -225,7 +264,11 @@ public final class StackTraceParser {
                 buffer.clear();
 
                 ThrowableInfo info = new ThrowableInfo(exClass, msg, 0, i + 1);
-                if (causeMarker && lastThrowable != null) {
+                if (suppressedMarker) {
+                    // 被抑制的异常是附带信息：它没导致这次崩溃，不能接进主因链，
+                    // 也不能顶替主异常变成被分析的那一条。单独收起来
+                    suppressedRoots.add(info);
+                } else if (causeMarker && lastThrowable != null) {
                     // Caused by 接的是链上的下一环：上一个异常不是新异常的 cause，
                     // 而是反过来拥有它。这样从根往外走就能按顺序访问每个 cause
                     ThrowableInfo tail = lastThrowable.rootCause();
@@ -256,13 +299,17 @@ public final class StackTraceParser {
             }
         }
         attachGroup(buffer, lastThrowable);
-        return new Parsed(List.copyOf(roots), List.copyOf(allFrames), lines.length);
+        return new Parsed(List.copyOf(roots), List.copyOf(suppressedRoots), List.copyOf(allFrames), lines.length);
     }
 
     private static boolean isCauseMarker(String line) {
         String t = line.strip();
-        return t.startsWith("Caused by:") || t.startsWith("Suppressed:")
-                || t.startsWith("ADDITIONAL CAUSES:");
+        return t.startsWith("Caused by:");
+    }
+
+    private static boolean isSuppressedMarker(String line) {
+        String t = line.strip();
+        return t.startsWith("Suppressed:") || t.startsWith("ADDITIONAL CAUSES:");
     }
 
     private static boolean mentionsThrowable(String line) {
@@ -341,7 +388,53 @@ public final class StackTraceParser {
         return slash >= 0 ? className.substring(slash + 1) : className;
     }
 
-    private static Frame parseFrame(String signature, String paren, String raw, ThrowableInfo owner) {        int parenIdx = signature.indexOf('(');
+    // 帧尾巴上的 jar 提示，例如 ~[sodium-0.6.5.jar:?]、~[sodium-0.6.5.jar%23189!/:?]
+    private static final Pattern JAR_HINT = Pattern.compile("\\[([^\\[\\]]*?\\.jar)[^\\[\\]]*\\]");
+
+    private static String jarHintOf(String raw) {
+        if (raw == null || raw.indexOf(".jar") < 0) {
+            return "";
+        }
+        Matcher m = JAR_HINT.matcher(raw);
+        String best = "";
+        while (m.find()) {
+            best = m.group(1);
+        }
+        if (best.isEmpty()) {
+            return "";
+        }
+        int pct = best.indexOf('%');
+        if (pct >= 0) {
+            best = best.substring(0, pct);
+        }
+        int slash = Math.max(best.lastIndexOf('/'), best.lastIndexOf('\\'));
+        if (slash >= 0) {
+            best = best.substring(slash + 1);
+        }
+        return best.trim();
+    }
+
+    // NeoForge 在方法签名前加「模块@版本/」前缀：TRANSFORMER/sodium@0.6.5/net.caffeinemc...init
+    private static String[] moduleHintOf(String signature) {
+        int at = signature.indexOf('@');
+        if (at <= 0) {
+            return new String[]{"", ""};
+        }
+        int start = signature.lastIndexOf('/', at);
+        int end = signature.indexOf('/', at);
+        if (end < 0) {
+            end = signature.length();
+        }
+        String token = signature.substring(start + 1, end);
+        int a = token.indexOf('@');
+        if (a <= 0 || a + 1 >= token.length()) {
+            return new String[]{"", ""};
+        }
+        return new String[]{token.substring(0, a), token.substring(a + 1)};
+    }
+
+    private static Frame parseFrame(String signature, String paren, String raw, ThrowableInfo owner, int logLine) {
+        int parenIdx = signature.indexOf('(');
         String classAndMethod = parenIdx >= 0 ? signature.substring(0, parenIdx) : signature;
         String forcedArgs = parenIdx >= 0 ? signature.substring(parenIdx) : "";
         int lastDot = classAndMethod.lastIndexOf('.');
@@ -367,7 +460,9 @@ public final class StackTraceParser {
                 sourceFile = paren;
             }
         }
-        return new Frame(className, methodName, sourceFile, line, nativeMethod, false, 0, raw, owner);
+        String[] hints = moduleHintOf(classAndMethod);
+        return new Frame(className, methodName, sourceFile, line, nativeMethod, false, 0, raw, owner,
+                logLine, hints[0], hints[1], jarHintOf(raw));
     }
 
     // 归属
@@ -439,7 +534,7 @@ public final class StackTraceParser {
                 if (f.elided() || isVanillaOrLoader(f.className())) {
                     continue;
                 }
-                ClassIndex.Match m = index.resolve(f.className());
+                ClassIndex.Match m = index.resolve(f.className(), f.moduleName(), f.moduleVersion(), f.jarHint());
                 if (m != null) {
                     out.add(new AttributedFrame(m.source(), m, f, f.location()));
                 }

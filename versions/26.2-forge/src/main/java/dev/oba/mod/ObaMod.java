@@ -31,6 +31,10 @@ public final class ObaMod {
         // 后面的 common setup 不会触发，那次读语言就没机会跑了
         EarlyLanguage.seedIfClient();
 
+        // 启动优先级：采集器紧跟语言之后马上装，不等客户端字体这些会拉一大串类的活。
+        // 别的模组在构造阶段抛的异常，要一条不落地进到这里
+        lifecycle.start();
+
         if (FMLEnvironment.dist == Dist.CLIENT) {
             lifecycle.setClientReadyAction(ClientLanguage::applyFromOptions);
             ObaLifecycle.registerSafely(ClientFont::install, "clientFont");
@@ -39,8 +43,6 @@ public final class ObaMod {
                 ObaLifecycle.registerSafely(UiShot::arm, "uiShot");
             }
         }
-
-        lifecycle.start();
 
         // 每类事件单独兜一层：少了某一个只该让对应功能失效
         ObaLifecycle.registerSafely(() -> {

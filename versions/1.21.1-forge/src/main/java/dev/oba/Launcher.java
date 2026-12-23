@@ -19,7 +19,9 @@ public final class Launcher {
                     + "检测到游戏环境，本 jar 作为模组时由 NeoForge 自动加载，不需要手动运行。");
             return;
         }
-        dev.oba.cli.Cli.run(args);
+        // Cli.run 返回的是进程退出码（0 正常 / 2 发现问题 / 64 用法错 / 70 出错）。
+        // 以前这里直接丢掉返回值，脚本里 `java -jar oba.jar analyze ... || ...` 永远成立。
+        System.exit(dev.oba.cli.Cli.run(args));
     }
 
     // 判断是不是在游戏进程里。

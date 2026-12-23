@@ -30,6 +30,10 @@ public final class ObaMod {
         // FMLCommonSetupEvent 不会触发，后面那次读语言就没机会跑了
         EarlyLanguage.seedIfClient();
 
+        // 启动优先级：采集器紧跟语言之后马上装，不等客户端字体这些会拉一大串类的活。
+        // 别的模组在构造阶段抛的异常，要一条不落地进到这里
+        lifecycle.start();
+
         // 客户端怎么读语言是这一侧的事，塞给共享的生命周期去调
         if (isClient()) {
             lifecycle.setClientReadyAction(ClientLanguage::applyFromOptions);
@@ -41,8 +45,6 @@ public final class ObaMod {
                 ObaLifecycle.registerSafely(UiShot::arm, "uiShot");
             }
         }
-
-        lifecycle.start();
 
         // 事件注册同样单独兜一层：少了某个事件类型只该让对应功能失效
         ObaLifecycle.registerSafely(() -> modBus.addListener(this::onCommonSetup), "commonSetup");

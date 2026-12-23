@@ -12,8 +12,17 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public final class ClassIndex {
 
-    // 命中结果：命中的 jar、靠哪个键命中的、有多确定
-    public record Match(ModSource source, String matchedKey, double confidence) {
+    // 命中结果：命中的 jar、靠哪个键命中的、有多确定。
+    // candidates 只在「同名类出现在多个 jar 里、又没线索可消歧」时非空，
+    // 带着所有候选的 jar 名，报告里能直接列出「可能是这两个之一」
+    public record Match(ModSource source, String matchedKey, double confidence, List<String> candidates) {
+        public Match(ModSource source, String matchedKey, double confidence) {
+            this(source, matchedKey, confidence, List.of());
+        }
+
+        public boolean ambiguous() {
+            return candidates.size() > 1;
+        }
     }
 
     private final Map<String, List<ModSource>> byClass;
@@ -50,6 +59,74 @@ public final class ClassIndex {
         return cache.computeIfAbsent(className, this::doResolve);
     }
 
+    // 带线索的解析：同名类撞车时，用栈帧上的 模块@版本 与 ~[xxx.jar] 提示挑出真正那个 jar。
+    // 挑不出来就明说「有几个候选」，而不是按 join 顺序随便拿一个充数
+    public Match resolve(String className, String moduleName, String moduleVersion, String jarHint) {
+        Match base = resolve(className);
+        if (base == null || base.confidence() < 0.999) {
+            return base;
+        }
+        String normalized = normalize(className);
+        List<ModSource> exact = normalized == null ? null : byClass.get(normalized);
+        if (exact == null || exact.size() <= 1) {
+            return base;
+        }
+        boolean hasName = moduleName != null && !moduleName.isEmpty();
+        boolean hasJar = jarHint != null && !jarHint.isEmpty();
+        if (hasName || hasJar) {
+            ModSource hinted = pickByHint(exact, moduleName, moduleVersion, jarHint);
+            if (hinted != null) {
+                return new Match(hinted, normalized, 1.0, List.of());
+            }
+        }
+        return base;
+    }
+
+    private static List<String> candidateNames(List<ModSource> cands) {
+        List<String> names = new ArrayList<>();
+        for (ModSource s : cands) {
+            if (s != null && s.fileName() != null && !names.contains(s.fileName())) {
+                names.add(s.fileName());
+            }
+        }
+        return List.copyOf(names);
+    }
+
+    private static ModSource pickByHint(List<ModSource> cands, String moduleName, String moduleVersion, String jarHint) {
+        if (jarHint != null && !jarHint.isEmpty()) {
+            for (ModSource s : cands) {
+                if (s.fileName() != null && s.fileName().equalsIgnoreCase(jarHint)) {
+                    return s;
+                }
+            }
+        }
+        String name = moduleName == null ? "" : moduleName.trim();
+        String ver = moduleVersion == null ? "" : moduleVersion.trim();
+        if (name.isEmpty()) {
+            return null;
+        }
+        List<ModSource> byName = new ArrayList<>();
+        for (ModSource s : cands) {
+            for (String id : s.modIds()) {
+                if (id != null && id.equalsIgnoreCase(name)) {
+                    byName.add(s);
+                    break;
+                }
+            }
+        }
+        if (byName.size() == 1) {
+            return byName.get(0);
+        }
+        if (byName.size() > 1 && !ver.isEmpty()) {
+            for (ModSource s : byName) {
+                if (ver.equals(s.version())) {
+                    return s;
+                }
+            }
+        }
+        return null;
+    }
+
     private Match doResolve(String className) {
         String normalized = normalize(className);
         if (normalized == null) {
@@ -58,7 +135,12 @@ public final class ClassIndex {
         // 先按完整类名找，命中就是最确定的
         List<ModSource> exact = byClass.get(normalized);
         if (exact != null && !exact.isEmpty()) {
-            return new Match(best(exact, normalized), normalized, 1.0);
+            if (exact.size() == 1) {
+                return new Match(exact.get(0), normalized, 1.0);
+            }
+            // 同名类出现在多个 jar 里：没线索时只能把候选都列出来，
+            // 由调用方降权，不能装作很确定
+            return new Match(best(exact, normalized), normalized, 1.0, candidateNames(exact));
         }
         // 退而求其次按包名一层层往上找
         String key = normalized;
@@ -75,9 +157,13 @@ public final class ClassIndex {
             }
             List<ModSource> pkgHits = byPackage.get(key);
             if (pkgHits != null && !pkgHits.isEmpty()) {
-                // 包名越深越可信，但最高只给到 0.9，毕竟只是前缀匹配
-                double depth = 0.55 + Math.min(0.3, 0.1 * key.split("\\.").length);
-                return new Match(best(pkgHits, key), key, Math.min(0.9, depth));
+                // 包前缀只是猜测：`com.example.unrelated.Ghost` 也会被「com.example」
+                // 这个包认领走。以前给到 0.55~0.85 再叠首帧加分，能冲到「高」；
+                // 现在压到 0.5 上下，配合 Analyzer 只对精确匹配给首帧加分，
+                // 弱匹配最多停在「中」以下，不能当确定结论
+                int labels = key.split("\\.").length;
+                double depth = 0.40 + Math.min(0.15, 0.05 * labels);
+                return new Match(best(pkgHits, key), key, Math.min(0.55, depth));
             }
         }
         return null;

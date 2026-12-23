@@ -18,9 +18,8 @@ public final class Timeline {
     // NeoForge 的实际格式：[1010月2026 12:34:56.789]
     private static final Pattern TIME_NEOLOCAL = Pattern.compile(
             "\\[\\d{1,4}月\\d{1,4}\\s+(\\d{1,2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?)\\]");
-    // 带 logger 的日志行，例如 [12:34:56] [main/ERROR] [some.logger/]: message
-    private static final Pattern LOGGER = Pattern.compile(
-            "\\[[^\\]]*?/([\\w.$]+)/?[^\\]]*?\\]\\s*:?\\s*");
+    // 日志行里的方括号段，例如 [main/ERROR]、[some.logger/]
+    private static final Pattern BRACKET = Pattern.compile("\\[([^\\]]+)\\]");
 
     // 一条时间线记录。text 存的是文案键，换语言之后还能正确重渲
     public record Entry(String time, String modId, String modName, Lang.Ref text,
@@ -142,14 +141,36 @@ public final class Timeline {
             return "";
         }
         String rest = line.substring(firstClose + 1);
-        Matcher m = LOGGER.matcher(rest);
-        if (m.find()) {
-            String logger = m.group(1);
+        Matcher m = BRACKET.matcher(rest);
+        while (m.find()) {
+            String cell = m.group(1).trim();
+            if (cell.isEmpty() || looksLikeLevel(cell)) {
+                // 第一段是「线程/级别」([main/ERROR])，不是 logger
+                continue;
+            }
+            // [com.example.Foo/] 或 [minecraft/DedicatedServer]：斜杠前是 logger
+            int slash = cell.indexOf('/');
+            String logger = slash >= 0 ? cell.substring(0, slash).trim() : cell;
+            if (logger.isEmpty()) {
+                continue;
+            }
             // 末尾的类名段没意义，取到最后一个点之前；取不到就用整段
             int dot = logger.lastIndexOf('.');
             return dot > 0 ? logger.substring(0, dot) : logger;
         }
         return "";
+    }
+
+    // [main/ERROR]、[Server thread/INFO] 这种是线程和级别，不是 logger 名
+    private static boolean looksLikeLevel(String cell) {
+        int slash = cell.lastIndexOf('/');
+        if (slash < 0) {
+            return false;
+        }
+        String tail = cell.substring(slash + 1).trim();
+        return tail.equals("TRACE") || tail.equals("DEBUG") || tail.equals("INFO")
+                || tail.equals("WARN") || tail.equals("ERROR") || tail.equals("FATAL")
+                || tail.equals("ALL") || tail.equals("OFF");
     }
 
     // 根据 logger 名猜是哪个模组。日志里的 logger 通常是模组的包名，

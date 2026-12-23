@@ -15,12 +15,15 @@ description='''${mod_description}'''
 modId="forge"
 mandatory=true
 versionRange="${forge_version_range}"
-ordering="NONE"
+# 启动优先级：BEFORE 让 FML 的拓扑排序把 OBA 排到 loader 前面，尽量早构造。
+# FML 只对写了 BEFORE/AFTER 的依赖加排序边，NONE 等于放弃这一票；
+# 这不是硬保证，NeoForge 21.x 起模组构造是并行跑的，只能算尽力而为
+ordering="BEFORE"
 side="BOTH"
 
 [[dependencies.${mod_id}]]
 modId="minecraft"
 mandatory=true
 versionRange="${minecraft_version_range}"
-ordering="NONE"
+ordering="BEFORE"
 side="BOTH"

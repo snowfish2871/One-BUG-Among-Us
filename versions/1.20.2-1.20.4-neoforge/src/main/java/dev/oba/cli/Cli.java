@@ -770,26 +770,57 @@ public final class Cli {
                         key = key.substring(0, eq);
                     }
                     switch (key) {
-                        case "lang", "language" -> Lang.setLanguage(value(key, inline, args, ++i));
-                        case "mods-dir", "mods" -> o.modsDir = Paths.get(value(key, inline, args, ++i));
-                        case "game-dir", "game" -> o.gameDir = Paths.get(value(key, inline, args, ++i));
-                        case "format", "fmt" -> o.format = parseFormat(value(key, inline, args, ++i));
-                        case "output", "out", "save" -> o.save = value(key, inline, args, ++i);
-                        case "thread", "thread-name" -> o.threadHint = value(key, inline, args, ++i);
-                        case "pick", "menu-pick" -> o.menuPick = value(key, inline, args, ++i);
-                        // dump 专用：临时指定档位与格式
-                        case "level" -> o.dumpLevel = value(key, inline, args, ++i);
-                        case "dump-format" -> o.dumpFormat = value(key, inline, args, ++i);
+                        // --json / --md 是 --format 的简写。以前只认 -j / -m，
+                        // 照着帮助里“--json”敲的人会得到一句 unknown option
+                        case "json" -> o.format = Format.JSON;
+                        case "md", "markdown" -> o.format = Format.MARKDOWN;
+                        case "text", "plain" -> o.format = Format.TEXT;
                         case "no-mcreator" -> o.mcreator = false;
                         case "no-color" -> o.noColor = true;
-                        case "color" -> o.color = true;
+                        case "color" -> {
+                            // --color / --color=always 强制彩色；--color=never / --color=auto 关掉
+                            String v = inline == null ? "always" : inline.trim().toLowerCase(Locale.ROOT);
+                            if ("never".equals(v) || "off".equals(v) || "false".equals(v) || "0".equals(v)) {
+                                o.noColor = true;
+                            } else if (!"auto".equals(v)) {
+                                o.color = true;
+                            }
+                        }
                         case "verbose" -> o.verbose = true;
                         case "quiet" -> o.quiet = true;
                         case "help" -> o.help = true;
-                        default -> throw new IllegalArgumentException(Lang.get("cli.badOption", "--" + key));
-                    }
-                    if (inline != null) {
-                        i--;
+                        default -> {
+                            // 需要值的一项：内联写法 --key=value 或者后跟一个参数
+                            boolean takesValue = switch (key) {
+                                case "lang", "language", "mods-dir", "mods", "game-dir", "game",
+                                     "format", "fmt", "output", "out", "save", "thread", "thread-name",
+                                     "pick", "menu-pick", "level", "dump-format" -> true;
+                                default -> false;
+                            };
+                            if (!takesValue) {
+                                throw new IllegalArgumentException(Lang.get("cli.badOption", "--" + key));
+                            }
+                            if (inline == null) {
+                                i++;
+                                if (i >= args.size()) {
+                                    throw new IllegalArgumentException(Lang.get("cli.optionNeedsValue", "--" + key));
+                                }
+                            }
+                            String v = stripQuotes(inline != null ? inline : args.get(i));
+                            switch (key) {
+                                case "lang", "language" -> Lang.setLanguage(v);
+                                case "mods-dir", "mods" -> o.modsDir = Paths.get(v);
+                                case "game-dir", "game" -> o.gameDir = Paths.get(v);
+                                case "format", "fmt" -> o.format = parseFormat(v);
+                                case "output", "out", "save" -> o.save = v;
+                                case "thread", "thread-name" -> o.threadHint = v;
+                                case "pick", "menu-pick" -> o.menuPick = v;
+                                // dump 专用：临时指定档位与格式
+                                case "level" -> o.dumpLevel = v;
+                                case "dump-format" -> o.dumpFormat = v;
+                                default -> { }
+                            }
+                        }
                     }
                 } else if (a.startsWith("-") && a.length() > 1 && !a.equals("-")) {
                     switch (a) {

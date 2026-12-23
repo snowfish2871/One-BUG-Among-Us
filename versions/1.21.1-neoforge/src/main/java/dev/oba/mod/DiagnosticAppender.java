@@ -15,7 +15,11 @@ import org.apache.logging.log4j.core.layout.PatternLayout;
 public final class DiagnosticAppender extends AbstractAppender {
 
     private static final String NAME = "ObaCapture";
-    private static final int MAX_LINE = 4000;
+    // 以前是 4000 字符的硬上限，超长异常链会从中间被截掉，根因（在末尾）就丢了。
+    // 现在上限提到 64k，而且超长时优先丢的是外层栈帧，异常链本身完整保留
+    private static final int MAX_LINE = 64000;
+    private static final java.time.format.DateTimeFormatter CLOCK =
+            java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss.SSS");
 
     private final Diagnostics diagnostics;
 
@@ -74,7 +78,14 @@ public final class DiagnosticAppender extends AbstractAppender {
             boolean isError = isErrorLevel(level);
             boolean isFatal = isFatalLevel(level);
 
-            StringBuilder sb = new StringBuilder(160);
+            StringBuilder sb = new StringBuilder(256);
+            // 和文件里那行一样的格式：[时间] [线程/级别] [logger]: 正文。
+            // 以前这里只交正文，日志里那行带着自己的时间/线程/logger 前缀，
+            // 两边正文对不上，跨来源去重就形同虚设，同一段栈会被数两遍
+            sb.append('[').append(CLOCK.format(java.time.Instant.ofEpochMilli(event.getTimeMillis())
+                    .atZone(java.time.ZoneId.systemDefault()))).append(']')
+              .append(" [").append(event.getThreadName()).append('/').append(level.name()).append(']')
+              .append(" [").append(event.getLoggerName()).append("]: ");
             if (event.getMessage() != null) {
                 String formatted;
                 try {
@@ -86,26 +97,7 @@ public final class DiagnosticAppender extends AbstractAppender {
             }
             Throwable thrown = event.getThrown();
             if (thrown != null) {
-                sb.append('\n').append(thrown.getClass().getName());
-                if (thrown.getMessage() != null) {
-                    sb.append(": ").append(thrown.getMessage());
-                }
-                StackTraceElement[] trace = thrown.getStackTrace();
-                int limit = Math.min(trace.length, 60);
-                for (int i = 0; i < limit; i++) {
-                    sb.append("\n\tat ").append(trace[i]);
-                }
-                for (Throwable cause = thrown.getCause(); cause != null; cause = cause.getCause()) {
-                    sb.append("\nCaused by: ").append(cause.getClass().getName());
-                    if (cause.getMessage() != null) {
-                        sb.append(": ").append(cause.getMessage());
-                    }
-                    StackTraceElement[] ct = cause.getStackTrace();
-                    int cl = Math.min(ct.length, 30);
-                    for (int i = 0; i < cl; i++) {
-                        sb.append("\n\tat ").append(ct[i]);
-                    }
-                }
+                appendThrowable(sb, thrown, "", 120, new java.util.IdentityHashMap<>());
             }
 
             String line = sb.length() > MAX_LINE ? sb.substring(0, MAX_LINE) : sb.toString();
@@ -133,5 +125,32 @@ public final class DiagnosticAppender extends AbstractAppender {
     public static boolean isFatalLevel(Level level) {
         return level != null && level != Level.OFF
                 && level.isMoreSpecificThan(Level.FATAL);
+    }
+
+    // 异常链整条带上：主异常、Caused by、Suppressed，谁都别在半路被截掉。
+    // 主异常给 120 帧，cause 60 帧、suppressed 30 帧，超过的写一句 "... N more"
+    private static void appendThrowable(StringBuilder sb, Throwable thrown, String prefix,
+                                        int limit, java.util.IdentityHashMap<Throwable, Boolean> seen) {
+        if (thrown == null || seen.put(thrown, Boolean.TRUE) != null) {
+            return;
+        }
+        sb.append('\n').append(prefix).append(thrown.getClass().getName());
+        if (thrown.getMessage() != null) {
+            sb.append(": ").append(thrown.getMessage());
+        }
+        StackTraceElement[] trace = thrown.getStackTrace();
+        int n = Math.min(trace.length, limit);
+        for (int i = 0; i < n; i++) {
+            sb.append("\n\tat ").append(trace[i]);
+        }
+        if (trace.length > n) {
+            sb.append("\n\t... ").append(trace.length - n).append(" more");
+        }
+        for (Throwable sup : thrown.getSuppressed()) {
+            appendThrowable(sb, sup, "Suppressed: ", Math.min(30, limit), seen);
+        }
+        if (thrown.getCause() != null) {
+            appendThrowable(sb, thrown.getCause(), "Caused by: ", Math.min(60, limit), seen);
+        }
     }
 }

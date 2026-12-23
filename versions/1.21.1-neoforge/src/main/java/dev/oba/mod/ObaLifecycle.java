@@ -206,8 +206,11 @@ public final class ObaLifecycle {
             diagnostics.reindex(true, diagnostics::armImmediateAnalysis, false);
             // 记下此刻已有的崩溃报告，之后新出现的才算这次的
             diagnostics.rememberExistingCrashReports();
-            // 索引还没建的时候先盯文件
-            diagnostics.startTailing();
+            // 索引还没建的时候先盯文件。diag.log 是「读日志并给结论」的总闸：
+            // 以前只挡了 appender，文件监听和退出拾取照跑，关了开关的人照样拿到报告
+            if (cfg.bool("diag.log", true)) {
+                diagnostics.startTailing();
+            }
             diagnostics.installExitHook();
             // 附属进程跟游戏是两个进程，越早拉起来越好：游戏在构造阶段就被杀掉的
             // 那种崩溃，本进程的退出钩子根本不会跑，只剩它能发现"游戏没了"。
