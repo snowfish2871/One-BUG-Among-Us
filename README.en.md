@@ -4,6 +4,8 @@
 
 Honestly, the worst part of a modded crash isn't even the crash—it's staring at a 3,000-line `latest.log` full of `at ...` lines trying to figure out which mod actually broke things. **One BUG Among Us (OBA)** does the log-digging for you. It reads your game log, crash reports, and the jars sitting in `mods/`, then boils it all down to something you can actually act on: who probably caused it, how sure it is, and what to try next.
 
+
+
 No drivers installed, no configs messed with, and none of your mod files are ever touched.
 
 - **Works on both clients and servers**: prints right into in-game chat on clients, and falls back cleanly to the console on dedicated servers.
