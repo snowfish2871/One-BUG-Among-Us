@@ -186,6 +186,9 @@ public final class Diagnostics {
         this.sources = copy;
         this.index = built;
         this.byModId = ModSource.indexByModId(copy);
+        // 清单交到手里就等于索引建好了。不把 armed 打开的话，排着队的分析会在
+        // runAnalysis 开头直接返回，验证台和外部调用方永远等不到结论
+        armImmediateAnalysis();
     }
 
     // 已经采集到的那些行，原样返回，只读
