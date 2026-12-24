@@ -112,6 +112,19 @@ public final class Diagnostics {
             "^\\[[^\\]]*\\]\\s*\\[[^\\]]*\\]\\s*(\\[[^\\]]*\\]\\s*)?");
 
     private Diagnostics() {
+        // 预热：日志线程第一次走到去重 / 排队分支时，SeenLine 和两个 lambda 还没加载过。
+        // 加载类在 NeoForge 里要走 mixin 变换器（MixinTransformer 的监视器），而那一刻
+        // 别的模组加载线程可能正拿着变换器的锁在打日志：log4j 回调本类的 appender，
+        // 要拿 seenLock；本线程拿着 seenLock 又要加载类 → 互相等，modloading 卡死。
+        // 26.2 实机的 thread dump 就是这样：一边 BLOCKED on seenLock，一边 BLOCKED on MixinTransformer。
+        // 在装 appender 之前先把这些类加载掉，日志路径上就不再触发类加载
+        seenLines.addLast(new SeenLine("", "", 0L));
+        seenLines.pollFirst();
+        scheduleAnalysis();
+        scheduleImmediateAnalysis();
+        if (pendingAnalysis != null) {
+            pendingAnalysis.cancel(false);
+        }
     }
 
     public static synchronized Diagnostics get() {
@@ -506,6 +519,8 @@ public final class Diagnostics {
             return false;
         }
         long now = System.currentTimeMillis();
+        // 对象在锁外建好：类加载不能发生在持锁的时候（见构造函数里的预热说明）
+        SeenLine entry = new SeenLine(norm, source, now);
         synchronized (seenLock) {
             while (!seenLines.isEmpty() && now - seenLines.peekFirst().at() > CROSS_SOURCE_WINDOW_MILLIS) {
                 seenLines.pollFirst();
@@ -515,7 +530,7 @@ public final class Diagnostics {
                     return true;
                 }
             }
-            seenLines.addLast(new SeenLine(norm, source, now));
+            seenLines.addLast(entry);
             while (seenLines.size() > CROSS_SOURCE_MAX) {
                 seenLines.pollFirst();
             }

@@ -46,7 +46,10 @@ foreach ($t in $tracks) {
     # 连不上时这里会无限等（jstack 里是 EnvironmentChecks.testServerConnection）。
     # 这个开关只跳过联网自检，不影响依赖解析与 reobf。
     $gradleArgs = @('-p', $d, 'jar', '--no-daemon', '--console=plain', '-Dnet.minecraftforge.gradle.check.certs=false')
-    if (Test-Path (Join-Path $d 'mirror.init.gradle')) { $gradleArgs += @('-I', (Join-Path $d 'mirror.init.gradle')) }
+    # 只有表里标了 mirror 的轨道才挂镜像脚本。26.2-neoforge 目录里也躺着一份
+    # mirror.init.gradle，但它的依赖是按直连 maven.neoforged.net 缓存的，
+    # 挂上镜像后离线解析找不到对应仓库的元数据，会报 No cached version。
+    if ($t.mirror -and (Test-Path (Join-Path $d 'mirror.init.gradle'))) { $gradleArgs += @('-I', (Join-Path $d 'mirror.init.gradle')) }
     if (-not $Online) { $gradleArgs += '--offline' }
 
     Write-Host "════════ $($t.name) ════════"

@@ -31,6 +31,11 @@ public final class LineWindow {
     public LineWindow(int capacity, int importantCapacity) {
         this.capacity = Math.max(1, capacity);
         this.importantCapacity = Math.max(this.capacity, importantCapacity);
+        // 预热 Entry 类。第一次 add 是在日志线程的 synchronized 方法里做的，
+        // 如果那时才加载这个类，会去等 mixin 变换器的锁，而拿着变换器的线程
+        // 正在打日志、等着这个窗口的锁 → 死锁（26.2 实机 thread dump 证实）
+        entries.addLast(new Entry("", false));
+        entries.pollFirst();
     }
 
     public synchronized void add(String line) {
