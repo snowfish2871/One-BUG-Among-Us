@@ -4,6 +4,7 @@
 # 三条 Fabric 轨道（26.1.2-fabric / 26.2-fabric / 26.3-fabric）不在表里：
 # 26.x 的 version json 没有 client_mappings，Yarn 是空的，Loom 现在解不出映射。
 # 等那边有映射了再把它们加回来。
+param([switch]$Online, [string]$Only)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $dist = Join-Path $root 'dist'
@@ -24,7 +25,7 @@ $tracks = @(
     @{ name = '1.21.1-forge';           java = $z21; mirror = $false; offline = $false },
     @{ name = '26.1.2-neoforge';        java = $z25; mirror = $true;  offline = $false },
     @{ name = '26.1.2-forge';           java = $z25; mirror = $false; offline = $false },
-    @{ name = '26.2-neoforge';          java = $z25; mirror = $false; offline = $false },
+    @{ name = '26.2-neoforge';          java = $z21; mirror = $false; offline = $false },   # Gradle 8.14.3 跑不了 Java 25
     @{ name = '26.2-forge';             java = $z25; mirror = $false; offline = $false },
     @{ name = '26.3-neoforge';          java = $z25; mirror = $true;  offline = $false },
     @{ name = '26.3-forge';             java = $z25; mirror = $false; offline = $false }
@@ -33,13 +34,20 @@ $tracks = @(
 $results = @()
 $failed = @()
 foreach ($t in $tracks) {
+    if ($Only -and $t.name -notlike $Only) { continue }
     $d = Join-Path $root "versions/$($t.name)"
     $env:JAVA_HOME = $t.java
     $env:GRADLE_OPTS = "-Dorg.gradle.java.home=`"$($t.java)`""
+    # 26.2-neoforge 的 Gradle 是 8.14.3，自己不能跑在 Java 25 上；Gradle 用 21，
+    # 编译仍走 gradle.properties 里的 org.gradle.java.installations.paths 找 zulu25。
+    if ($t.name -eq '26.2-neoforge') { Remove-Item Env:GRADLE_OPTS -ErrorAction SilentlyContinue }
 
-    $gradleArgs = @('-p', $d, 'jar', '--no-daemon', '--console=plain')
-    if ($t.mirror) { $gradleArgs += @('-I', (Join-Path $d 'mirror.init.gradle')) }
-    if ($t.offline) { $gradleArgs += '--offline' }
+    # ForgeGradle 6 在 apply 插件时会 HEAD 请求 maven.minecraftforge.net；本机走代理才通，
+    # 连不上时这里会无限等（jstack 里是 EnvironmentChecks.testServerConnection）。
+    # 这个开关只跳过联网自检，不影响依赖解析与 reobf。
+    $gradleArgs = @('-p', $d, 'jar', '--no-daemon', '--console=plain', '-Dnet.minecraftforge.gradle.check.certs=false')
+    if (Test-Path (Join-Path $d 'mirror.init.gradle')) { $gradleArgs += @('-I', (Join-Path $d 'mirror.init.gradle')) }
+    if (-not $Online) { $gradleArgs += '--offline' }
 
     Write-Host "════════ $($t.name) ════════"
 
