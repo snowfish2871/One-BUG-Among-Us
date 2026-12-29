@@ -492,12 +492,12 @@ crash: `java -cp <jar> dev.oba.companion.CompanionMain --demo`.
 ## Command line
 
 ```text
-java -jar oba-mc1.21.1-2.1.0.jar analyze <log or directory>
-java -jar oba-mc1.21.1-2.1.0.jar mods <game directory>
-java -jar oba-mc1.21.1-2.1.0.jar mcreator <project directory>
-java -jar oba-mc1.21.1-2.1.0.jar watch <game directory>
-java -jar oba-mc1.21.1-2.1.0.jar version
-java -jar oba-mc1.21.1-2.1.0.jar dump --level game
+java -jar oba-mc1.21.1-2.2.0Bate.jar analyze <log or directory>
+java -jar oba-mc1.21.1-2.2.0Bate.jar mods <game directory>
+java -jar oba-mc1.21.1-2.2.0Bate.jar mcreator <project directory>
+java -jar oba-mc1.21.1-2.2.0Bate.jar watch <game directory>
+java -jar oba-mc1.21.1-2.2.0Bate.jar version
+java -jar oba-mc1.21.1-2.2.0Bate.jar dump --level game
 ```
 
 `analyze` with no argument reads `logs/latest.log` and `crash-reports/` from the working directory.

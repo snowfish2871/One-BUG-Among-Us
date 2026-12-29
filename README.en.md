@@ -18,7 +18,7 @@ English | [简体中文](README.md)
 
 > **Read-only promise**: OBA only writes its own logs and reports. It will never edit, move, or delete any of your mod files.
 >
-> **Heads up on the branch**: You're looking at the **`experimental`** branch, not a stable release. If you want the stable build, head over to `main`.
+> **Version note**: This is the **`2.2.0Bate`** build, a test version rather than a stable release. If you want the stable build, use `2.1.0`.
 >
 > **Author's Note**: Because this mod runs with extremely high priority, please do **not** use it on important or live/production servers or saves. The contributors take no responsibility for any impact its high priority may have on other components, or for any other issues or side effects! Using this mod means you agree to and accept any potential instability risks.
 
@@ -27,7 +27,7 @@ English | [简体中文](README.md)
 - [How to Use It](#how-to-use-it)
 - [Supported Versions](#supported-versions)
 - [What's New in 2.1.0](#whats-new-in-210)
-- [What Changed on Experimental](#what-changed-on-experimental)
+- [What Changed in 2.2.0Bate](#what-changed-in-220bate)
 - [Crashes It Can Catch](#crashes-it-can-catch)
 - [In-Game Commands](#in-game-commands)
 - [The Post-Crash Popup Window](#the-post-crash-popup-window)
@@ -54,19 +54,19 @@ Under the hood, OBA works a lot like a seasoned player reading a log by hand: fi
 
 | Minecraft | Loader | Java | File |
 |---|---|---|---|
-| 1.20.1 | Forge 47 line (built against 47.4.26) | 17 | `oba-mc1.20.1-forge-2.1.0.jar` |
-| 1.20.2 / 1.20.3 / 1.20.4 | Forge 49 line (built against 49.2.13) | 17 | `oba-mc1.20.2-1.20.4-forge-2.1.0.jar` |
-| 1.20.2 / 1.20.3 / 1.20.4 | NeoForge 20.2 line (built against 20.2.93) | 17 | `oba-mc1.20.2-1.20.4-neoforge-2.1.0.jar` |
-| 1.20.6 (Forge skipped 1.20.5) | Forge 50 line (built against 50.2.14) | 21 | `oba-mc1.20.5-1.20.6-forge-2.1.0.jar` |
-| 1.20.5 / 1.20.6 | NeoForge 20.5 line (built against 20.5.21-beta) | 21 | `oba-mc1.20.5-1.20.6-neoforge-2.1.0.jar` |
-| 1.21.1 | Forge 52 line (built against 52.1.20) | 21 | `oba-mc1.21.1-forge-2.1.0.jar` |
-| 1.21 – 1.21.x | NeoForge 21.1 line | 21 | `oba-mc1.21.1-neoforge-2.1.0.jar` |
-| 26.1.2 | Forge 64 line (built against 26.1.2-64.1.6) | 25 | `oba-mc26.1.2-forge-2.1.0.jar` |
-| 26.1.2 | NeoForge 26.1.2 line (built against 26.1.2.130) | 25 | `oba-mc26.1.2-neoforge-2.1.0.jar` |
-| 26.2 | Forge 26.2 line (built against 26.2-65.1.5) | 25 | `oba-mc26.2-forge-2.1.0.jar` |
-| 26.2 | NeoForge 26.2 line (built against 26.2.0.93) | 25 | `oba-mc26.2-neoforge-2.1.0.jar` |
-| 26.3 | Forge 66 line (built against 26.3-66.1.9) | 25 | `oba-mc26.3-forge-2.1.0.jar` |
-| 26.3 | NeoForge 26.3 line (built against 26.3.0.117) | 25 | `oba-mc26.3-neoforge-2.1.0.jar` |
+| 1.20.1 | Forge 47 line (built against 47.4.26) | 17 | `oba-mc1.20.1-forge-2.2.0Bate.jar` |
+| 1.20.2 / 1.20.3 / 1.20.4 | Forge 49 line (built against 49.2.13) | 17 | `oba-mc1.20.2-1.20.4-forge-2.2.0Bate.jar` |
+| 1.20.2 / 1.20.3 / 1.20.4 | NeoForge 20.2 line (built against 20.2.93) | 17 | `oba-mc1.20.2-1.20.4-neoforge-2.2.0Bate.jar` |
+| 1.20.6 (Forge skipped 1.20.5) | Forge 50 line (built against 50.2.14) | 21 | `oba-mc1.20.5-1.20.6-forge-2.2.0Bate.jar` |
+| 1.20.5 / 1.20.6 | NeoForge 20.5 line (built against 20.5.21-beta) | 21 | `oba-mc1.20.5-1.20.6-neoforge-2.2.0Bate.jar` |
+| 1.21.1 | Forge 52 line (built against 52.1.20) | 21 | `oba-mc1.21.1-forge-2.2.0Bate.jar` |
+| 1.21 – 1.21.x | NeoForge 21.1 line | 21 | `oba-mc1.21.1-neoforge-2.2.0Bate.jar` |
+| 26.1.2 | Forge 64 line (built against 26.1.2-64.1.6) | 25 | `oba-mc26.1.2-forge-2.2.0Bate.jar` |
+| 26.1.2 | NeoForge 26.1.2 line (built against 26.1.2.130) | 25 | `oba-mc26.1.2-neoforge-2.2.0Bate.jar` |
+| 26.2 | Forge 26.2 line (built against 26.2-65.1.5) | 25 | `oba-mc26.2-forge-2.2.0Bate.jar` |
+| 26.2 | NeoForge 26.2 line (built against 26.2.0.93) | 25 | `oba-mc26.2-neoforge-2.2.0Bate.jar` |
+| 26.3 | Forge 66 line (built against 26.3-66.1.9) | 25 | `oba-mc26.3-forge-2.2.0Bate.jar` |
+| 26.3 | NeoForge 26.3 line (built against 26.3.0.117) | 25 | `oba-mc26.3-neoforge-2.2.0Bate.jar` |
 
 1.20.1 is Forge-only; every range from 1.20.2 through 26.3 gets both a Forge and a NeoForge build (13 tracks total). Forge and NeoForge builds in the same range share the same core engine and only differ in a thin loader adapter.
 
@@ -82,9 +82,9 @@ Older builds mostly sat around waiting for error logs. Version 2.1.0 fills in th
 - **Local memory dumps**: Saves `.dmp` files into `OBADump/` that open straight in WinDbg—pick thread-only, game-memory, or full mode. Triggered by a crash, a suspected GC leak, or manually. Read-only and strictly local; nothing ever gets uploaded.
 - **Nicer post-crash window**: Pops up in a separate process after the game closes, renders reports as Markdown by default, and gives you quick buttons along the bottom bar to open the report, game log, OBA log, or dump folder.
 
-## What Changed on Experimental
+## What Changed in 2.2.0Bate
 
-We didn't bump the version number—the jars still say `2.1.0`—but attribution, log collection, startup order, and the CLI all got a serious cleanup. Pretty much every bullet below came from an actual bug we hit in real play.
+The version number moves to `2.2.0Bate` here, and attribution, log collection, startup order, and the CLI all got a serious cleanup. Pretty much every bullet below came from an actual bug we hit in real play.
 
 ### Smarter blame attribution
 
@@ -177,11 +177,11 @@ java -cp <oba.jar> dev.oba.companion.CompanionMain --demo
 The same jar doubles as a handy terminal tool—great for checking a friend's logs or hooking into scripts:
 
 ```bash
-java -jar oba-mc1.21.1-neoforge-2.1.0.jar analyze <log or directory>
-java -jar oba-mc1.21.1-neoforge-2.1.0.jar mods <game directory>
-java -jar oba-mc1.21.1-neoforge-2.1.0.jar mcreator <project directory>
-java -jar oba-mc1.21.1-neoforge-2.1.0.jar watch <game directory>
-java -jar oba-mc1.21.1-neoforge-2.1.0.jar version
+java -jar oba-mc1.21.1-neoforge-2.2.0Bate.jar analyze <log or directory>
+java -jar oba-mc1.21.1-neoforge-2.2.0Bate.jar mods <game directory>
+java -jar oba-mc1.21.1-neoforge-2.2.0Bate.jar mcreator <project directory>
+java -jar oba-mc1.21.1-neoforge-2.2.0Bate.jar watch <game directory>
+java -jar oba-mc1.21.1-neoforge-2.2.0Bate.jar version
 ```
 
 - Running `analyze` with no path reads `logs/latest.log` and `crash-reports/` in your current directory.
@@ -236,7 +236,7 @@ A frame lands on a mod either by exact class-name match or a tight package-prefi
 - Frames inside library code or weak package-fragment matches get discounted by `0.45`; spotting the mod ID or filename in the log body adds an extra piece of evidence.
 - Bands & percentages: `≥ 2.0` is "Very high", `≥ 0.9` is "High", `≥ 0.45` is "Medium", anything lower is "Low". The UI percentage is `score / 2.5` capped at `99%`—since it's accumulated weight rather than a probability, it never claims 100%. Below the lowest band, no culprit is named.
 
-*(The experimental branch adds four more guardrails on top: incident splitting, the `0.55` shared-class discount, exact-match-only first-frame bonuses, and per-frame log line numbers—see [What Changed on Experimental](#what-changed-on-experimental).)*
+*(The experimental branch adds four more guardrails on top: incident splitting, the `0.55` shared-class discount, exact-match-only first-frame bonuses, and per-frame log line numbers—see [What Changed in 2.2.0Bate](#what-changed-in-220bate).)*
 
 ### Keeping false positives out
 
@@ -391,7 +391,7 @@ We don't split tracks on every minor patch—we split them whenever the same eng
 
 ### Getting in early (without deadlocking)
 
-The log collector has to attach before other mods' constructors blow up, otherwise those early crashes slip right past it. The experimental branch does three things here:
+The log collector has to attach before other mods' constructors blow up, otherwise those early crashes slip right past it. This build does three things here:
 
 1. Mod descriptors declare `ordering="BEFORE"` on the loader and `minecraft` dependencies. FML only adds sort edges for `BEFORE`/`AFTER` (the old `NONE` basically threw that vote away). It's still best-effort since NeoForge 21.x+ builds mods in parallel.
 2. `lifecycle.start()` was moved right after `EarlyLanguage` and before client font setup, and both the indexing and analysis threads get bumped up two notches (`NORM_PRIORITY + 2`).
@@ -404,7 +404,7 @@ The log collector has to attach before other mods' constructors blow up, otherwi
 `ObaRegression.java` in the repo root packs 13 real-world crash test cases and runs as a single file:
 
 ```bash
-java -cp oba-mc1.21.1-neoforge-2.1.0.jar ObaRegression.java examples
+java -cp oba-mc1.21.1-neoforge-2.2.0Bate.jar ObaRegression.java examples
 ```
 
 It reads samples from `examples/`, writes temp test files to the system temp folder, and exits with `1` if anything fails. Covers dual collection, incident splitting, shared class names, stale crash reports, and manual crashes (doesn't cover live game launches, GUI, or per-version compatibility).

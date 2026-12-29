@@ -243,7 +243,7 @@ public final class CompanionMain {
         // 演示数据：不接游戏也能检查排版
         static Handoff demoHandoff() {
             Handoff h = Handoff.fromJson("""
-                    {"schema":1,"writtenAt":0,"startedAt":0,"modVersion":"2.1.0",
+                    {"schema":1,"writtenAt":0,"startedAt":0,"modVersion":"2.2.0Bate",
                      "loader":"NeoForge 21.1.256","language":"zh","gameDir":"D:\\\\hmcl\\\\.minecraft",
                      "gamePid":0,"reason":"crash","capturedErrors":88,"crashReports":[],
                      "reportPath":"D:\\\\hmcl\\\\.minecraft\\\\logs\\\\oba-report-demo.txt",

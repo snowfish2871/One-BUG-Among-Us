@@ -295,12 +295,12 @@ OBA 的处理是：客户端启动时用 `javaw -cp <同一个 jar>` 再起一�
 ## 命令行
 
 ```text
-java -jar oba-mc1.21.1-2.1.0.jar analyze <日志或目录>
-java -jar oba-mc1.21.1-2.1.0.jar mods <游戏目录>
-java -jar oba-mc1.21.1-2.1.0.jar mcreator <工程目录>
-java -jar oba-mc1.21.1-2.1.0.jar watch <游戏目录>
-java -jar oba-mc1.21.1-2.1.0.jar version
-java -jar oba-mc1.21.1-2.1.0.jar dump --level game
+java -jar oba-mc1.21.1-2.2.0Bate.jar analyze <日志或目录>
+java -jar oba-mc1.21.1-2.2.0Bate.jar mods <游戏目录>
+java -jar oba-mc1.21.1-2.2.0Bate.jar mcreator <工程目录>
+java -jar oba-mc1.21.1-2.2.0Bate.jar watch <游戏目录>
+java -jar oba-mc1.21.1-2.2.0Bate.jar version
+java -jar oba-mc1.21.1-2.2.0Bate.jar dump --level game
 ```
 
 `analyze` 不带路径时读当前目录的 `logs/latest.log` 与 `crash-reports/`。常用开关：`--json` 出机器可读
