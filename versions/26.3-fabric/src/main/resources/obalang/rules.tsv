@@ -1,0 +1,204 @@
+# 正则规则：整句匹配（Java Matcher.matches），译文里 $1..$9 取捕获组。
+# note 以「待验证」开头的表示当前语料里没出现过、按官方/常见措辞预写，等真实日志验证。
+# 分组顺序按「启动 → 图形 → 加载器依赖 → Mixin → 异常 → 注册表资源 → 世界 → 崩溃 → 网络」。
+
+# ---------------- 启动与运行时环境 ----------------
+boot.modlauncher.args	ModLauncher running: args \[(.*)\]	ModLauncher 启动，参数：[$1]	启动参数（含账号/token，展示前需脱敏）
+boot.jvm	JVM identified as (.+)	运行环境：$1	JVM 识别
+boot.modlauncher	ModLauncher (\S+) starting: java version (\S+) by (.+?); OS (.+)	ModLauncher $1 启动：Java $2（$3），系统 $4	ModLauncher 版本与平台
+boot.fml.component	FML found (\w+) version : (\S+)	FML 探测到 $1 版本 $2	FML 组件版本
+boot.fml.loading	FML ([\d.]+) loading	FML $1 加载中	FML 版本
+boot.launch.service	Using (\w+) as launch service	使用 $1 作为启动服务	启动服务选择
+boot.launch.services	Found launch services \[(.*)\]	可用启动服务：[$1]	启动服务清单
+boot.launch.plugins	Found launch plugins: \[(.*)\]	启动插件：[$1]	启动插件清单
+boot.loader	Detected mod loader (.+)	检测到模组加载器：$1	加载器识别
+boot.version.data	Received command line version data  : (.*)	命令行版本信息：$1	版本信息
+boot.dist	Configuring for Dist (\w+)	按运行端配置：$1	客户端/服务端区分
+boot.bootstrap	Invoking bootstrap method (\w+)	调用引导方法 $1	提前窗口引导
+boot.immediate.window	Loading ImmediateWindowProvider (\w+)	加载提前窗口提供者 $1	提前窗口
+boot.req	Found (\d+) mod requirements \((\d+) mandatory, (\d+) optional\)	发现 $1 条模组依赖要求（必需 $2，可选 $3）	依赖统计
+boot.req.missing	Found (\d+) mod requirements missing \((\d+) mandatory, (\d+) optional\)	有 $1 条模组依赖缺失（必需 $2，可选 $3）	依赖缺失统计
+boot.system.mod	Found system mod: (\S+)	系统模组：$1	系统模组
+boot.mods.toml.missing	Mod file (\S+) is missing mods\.toml	模组文件 $1 缺少 mods.toml	无描述文件的 jar
+boot.dup.modid	Found (\d+) mods for first modid (\S+), selecting most recent based on version data	模组 id $2 有 $1 个版本，按版本号选中最新一个	同名模组去重
+boot.dup.selected	Selected file (\S+) for modid (\S+) with version (.+)	已选中 $1（模组 id $2，版本 $3）	同名模组去重结果
+
+# ---------------- 服务器/存档时间线 ----------------
+life.server.version	Starting minecraft server version (\S+)	正在启动 Minecraft 服务器 $1	服务器版本
+life.gametype	Default game type: (\d+)	默认游戏模式：$1	游戏模式
+life.region	Preparing start region for dimension (?:minecraft:)?(\w+)	正在准备出生点区块（维度 $1）	出生点准备
+life.spawn	Preparing spawn area: (\d+)%	准备出生点：$1%	出生点进度
+life.elapsed	Time elapsed: (\d+) ms	耗时 $1 毫秒	耗时
+life.done	Done \(([\d.]+)s\)! For help, type "help"	启动完成，用时 $1 秒	启动完成
+life.tick.slow	A single server tick took ([\d.]+) seconds \(should be max ([\d.]+)\)	单次服务器 tick 耗时 $1 秒（上限应为 $2 秒）	服务器卡顿
+life.tick.behind	Can't keep up! Is the server overloaded\? Running ([\d.]+)ms behind, skipping (\d+) tick\(s\)	服务器跟不上：落后 $1 毫秒，跳过 $2 个 tick	服务器卡顿
+
+# ---------------- 显卡 / OpenGL / 光影 ----------------
+gpu.adapter.detail	Found graphics adapter: AdapterInfo\{vendor=([^,]+), description='([^']*)', adapterType=([^,]+), openglIcdFilePath='([^']*)', openglIcdVersion=([^}]*)\}	找到显卡：$2（厂商 $1，类型 $3，驱动版本 $5）	显卡探测（标准字段）
+gpu.adapter	Found graphics adapter: AdapterInfo\{(.*)\}	找到显卡：$1	显卡探测
+gpu.gl.try	Trying GL version (\S+)	尝试 OpenGL 版本 $1	GL 版本协商
+gpu.gl.got	Requested GL version (\S+) got version (\S+)	请求 OpenGL $1，实际得到 $2	GL 版本协商结果
+gpu.gl.info	GL info: (.*)	OpenGL 信息：$1	显卡与驱动信息
+gpu.gl.error.plain	OpenGL error	OpenGL 报错	GL 错误
+gpu.gl.error.detail	OpenGL error \((.*)\)	OpenGL 报错（$1）	GL 错误与错误码
+gpu.shader.compile.detail	(?:Failed to compile|Error compiling|Could not compile) (?:shader|program): (.+)	着色器编译失败：$1	光影/渲染着色器
+gpu.shader.compile.plain	(?:Failed to compile|Error compiling|Could not compile) (?:shader|program)	着色器编译失败	光影/渲染着色器
+gpu.shaderpack.fail	(?:Failed to load|Unable to load|Could not load) shader ?pack: (.*)	光影包加载失败：$1	光影包
+gpu.sampler.missing	(?:Could not find|Couldn't find|Unable to find) sampler named (\S+)	找不到名为 $1 的采样器	光影采样器
+gpu.fbo.incomplete	(?:Framebuffer|FBO) (?:is )?(?:incomplete|not complete|invalid)	帧缓冲不完整，渲染可能出错	帧缓冲
+gpu.class.modified	Mod\(s\) \[([^\]]+)\] are modifying .*? class (\S+)	模组 [$1] 正在修改类 $2	类转换提示
+gpu.driver.old	(?:Your )?(?:GPU|graphics) driver (?:is )?(?:too old|outdated|unsupported).*	显卡驱动过旧或不受支持，建议更新驱动	驱动问题
+gpu.gl.require	(?:This mod |Minecraft |The game )?requires OpenGL ([\d.]+)(?:.*)?	需要 OpenGL $1	GL 版本要求
+gpu.glfw.error	GLFW error: (.*)	GLFW 错误：$1	GLFW
+gpu.glfw.fail	Failed to initialize GLFW	GLFW 初始化失败	GLFW
+gpu.pixel.format	Pixel format not accelerated	像素格式不支持硬件加速	驱动/硬件加速
+gpu.context.lost	(?:OpenGL )?context (?:is )?lost	OpenGL 上下文丢失	显卡驱动重置
+gpu.device.lost	DXGI_ERROR_DEVICE_(REMOVED|RESET|HUNG)	显卡设备丢失（$1）	显卡驱动重置
+gpu.device.lost.plain	Device lost	显卡设备丢失	显卡驱动重置
+
+# ---------------- 依赖 ----------------
+dep.missing.v	Mod (\S+) requires (\S+) ([\d.\-+\[\],()]+) that is missing	模组 $1 需要前置 $2（版本 $3），但没有安装	缺前置
+dep.missing	Mod (\S+) requires (\S+) that is missing	模组 $1 需要前置 $2，但没有安装	缺前置
+dep.missing.which.v	Mod (\S+) requires (\S+) ([\d.\-+\[\],()]+) which is missing	模组 $1 需要前置 $2（版本 $3），但没有安装	缺前置
+dep.missing.which	Mod (\S+) requires (\S+) which is missing	模组 $1 需要前置 $2，但没有安装	缺前置
+dep.missing.list	Missing or unsupported mandatory dependencies: (.*)	缺少必需的前置模组：$1	缺前置清单
+dep.incompatible	Mod (\S+) is incompatible with (\S+)	模组 $1 与 $2 不兼容	模组冲突
+dep.version	Mod (\S+) requires (\S+) (\S+) but (?:only )?(\S+) is present	模组 $1 需要 $2 $3，但当前只有 $4	前置版本不符
+dep.dup	Duplicate mods? found for (\S+)	模组 $1 被重复安装	重复模组
+dep.dup.found	Found duplicate mod (\S+)	发现重复的模组 $1	重复模组
+
+# ---------------- Mixin ----------------
+mixin.apply.mod	Mixin apply for mod \(?([^\s)]+)\)? from ([^\s]+) failed	模组 $1 的 Mixin（$2）注入失败	Mixin 注入失败
+mixin.apply	Mixin apply(?: failed)? for ([\w.$]+) from ([\w.$]+) failed	$2 对 $1 的 Mixin 注入失败	Mixin 注入失败
+mixin.config.fail	Mixin config (\S+) (?:failed|is invalid|could not be (?:loaded|initialized))	Mixin 配置 $1 加载失败	Mixin 配置
+mixin.extras.old	MixinExtras (\S+) is too old	MixinExtras 版本过旧（$1）	MixinExtras
+mixin.transform.error	MixinTransformerError: (.*)	Mixin 转换出错：$1	Mixin 转换
+mixin.target.missing	Mixin (?:target|class) ([\w.$]+) (?:was not found|not found|could not be found)	找不到 Mixin 目标类 $1	Mixin 目标
+mixin.invalid.descriptor	Invalid descriptor on (.+)	无效的 Mixin 描述符：$1	Mixin 描述符
+
+# ---------------- 类加载与常见 Java 异常 ----------------
+exc.noclassdef.init	java\.lang\.NoClassDefFoundError: Could not initialize class (.*)	类初始化失败：$1	类加载
+exc.noclassdef	java\.lang\.NoClassDefFoundError: (.*)	找不到类：$1	类加载
+exc.classnotfound	java\.lang\.ClassNotFoundException: (.*)	找不到类：$1	类加载
+exc.nosuchmethod	java\.lang\.NoSuchMethodError: (.*)	方法不存在（签名不匹配）：$1	方法签名
+exc.nosuchfield	java\.lang\.NoSuchFieldError: (.*)	字段不存在：$1	字段签名
+exc.npe.detail	java\.lang\.NullPointerException: (.*)	空指针异常：$1	空指针
+exc.npe	java\.lang\.NullPointerException	空指针异常	空指针
+exc.aioobe	java\.lang\.ArrayIndexOutOfBoundsException: (.*)	数组下标越界：$1	越界
+exc.classcast	java\.lang\.ClassCastException: (.*)	类型转换异常：$1	类型转换
+exc.illegalstate	java\.lang\.IllegalStateException: (.*)	状态异常：$1	非法状态
+exc.illegalarg	java\.lang\.IllegalArgumentException: (.*)	参数异常：$1	非法参数
+exc.init	java\.lang\.ExceptionInInitializerError	类初始化异常	初始化
+exc.stackoverflow	java\.lang\.StackOverflowError	栈溢出	递归过深
+exc.oom.detail	java\.lang\.OutOfMemoryError: (.*)	内存不足：$1	OOM
+exc.oom	java\.lang\.OutOfMemoryError	内存不足（OOM）	OOM
+exc.concurrent	java\.util\.ConcurrentModificationException	并发修改异常	线程安全
+exc.filenotfound	java\.io\.FileNotFoundException: (.*)	文件不存在：$1	文件
+exc.zip	java\.util\.zip\.ZipException: (.*)	压缩包损坏：$1	jar 损坏
+exc.thread	Exception in thread "([^"]+)" (.*)	线程 $1 抛出异常：$2	未捕获异常
+exc.uncaught	Uncaught exception in thread (.+)	线程异常未捕获：$1	未捕获异常
+
+# ---------------- 注册表 / 资源 / 数据包 ----------------
+reg.missing	Missing registry entries?(?: for .*?)?: (.*)	缺少注册项：$1	注册表
+reg.dup	Duplicate (?:registration|entry) for (\S+)	重复注册：$1	注册表
+reg.already	(.+) is already registered	$1 已经注册过了	注册表
+res.datapack.fail	Failed to load (?:data ?packs?): (.*)	数据包加载失败：$1	数据包
+res.resourcepack.fail	(?:Failed to load|Unable to load) resource ?packs?: (.*)	资源包加载失败：$1	资源包
+res.recipe.fail	Failed to load recipes?: (.*)	配方加载失败：$1	配方
+res.recipe.parse	Parsing error loading recipe (\S+)	配方 $1 解析出错	配方
+res.advancement.fail	Failed to load advancements?: (.*)	进度加载失败：$1	进度
+res.loot.fail	Failed to load loot tables?: (.*)	战利品表加载失败：$1	战利品
+res.tag.fail	Failed to load tags?: (.*)	标签加载失败：$1	标签
+res.model.missing	Unable to load model: '(.*)' referenced from: (.*)	模型缺失：$1（引用自 $2）	模型
+res.texture.missing	Using missing texture, unable to load (\S+)	纹理缺失，无法加载 $1	纹理
+
+# ---------------- jar / 文件 ----------------
+jar.missing	Unable to find (?:jar|file) (\S+) in (\S+)	在 $2 里找不到 $1	jar 内文件
+jar.read.fail	Error reading (\S+\.jar)	读取 jar 失败：$1	jar 损坏
+jar.invalid.loc	invalid LOC header.*	jar 结构损坏（invalid LOC header）	jar 损坏
+jar.end.header	.*zip END header not found	jar 结构损坏（缺 zip END header）	jar 损坏
+
+# ---------------- 世界 / 区块 ----------------
+world.chunk.fail	Failed to load chunk (\S+)	区块加载失败：$1	区块
+world.chunk.error	Error loading chunk (\S+)	区块加载出错：$1	区块
+world.chunk.corrupt	Chunk file at (\S+) is (?:missing|corrupt|too small)	区块文件 $1 缺失或损坏	区块
+world.region.truncated	Region file (\S+) has (?:a )?truncated header	区域文件 $1 的表头被截断	区域文件
+world.dataversion	Data version (\d+) is (?:newer|not supported|too new).*	存档数据版本 $1 过新，当前版本读不了	存档版本
+world.level.fail	Failed to load level data or datapacks	存档数据或数据包加载失败	存档
+world.tick.entity	(?:Exception while ticking|Ticking) entity (\S+)	实体 $1 更新时出错	实体 tick
+world.tick.entity.plain	(?:Exception while ticking|Ticking) entity	实体更新时出错	实体 tick
+world.tick.blockentity	(?:Exception while ticking|Ticking) block entity (\S+)	方块实体 $1 更新时出错	方块实体 tick
+world.tick.blockentity.plain	(?:Exception while ticking|Ticking) block entity	方块实体更新时出错	方块实体 tick
+
+# ---------------- 崩溃报告（crash-report-*.txt，非 latest.log） ----------------
+crashrep.header	---- Minecraft Crash Report ----	==== Minecraft 崩溃报告 ====	崩溃报告
+crashrep.description	Description: (.*)	崩溃描述：$1	崩溃报告
+crashrep.system	-- System Details --	-- 系统详情 --	崩溃报告
+crashrep.mcversion	\s*Minecraft Version: (\S+)	Minecraft 版本：$1	崩溃报告
+crashrep.time	\s*Time: (.*)	崩溃时间：$1	崩溃报告
+crashrep.head	-- Head --	-- 崩溃发生处 --	崩溃报告
+crashrep.affected	-- Affected level --	-- 受影响的存档/维度 --	崩溃报告
+crashrep.stacktrace	footer:\s*	堆栈尾巴：	崩溃报告
+
+# ---------------- 崩溃 / 加载失败 ----------------
+crash.create.mod	Failed to create mod instance\. Mod: (\S+), Class: (\S+)	模组 $1 实例创建失败（类 $2）	模组初始化
+crash.create.mod.plain	Failed to create mod instance\. Mod: (\S+)	模组 $1 实例创建失败	模组初始化
+crash.create	Failed to create mod instance	模组实例创建失败	模组初始化
+crash.loading	(?:Mod loading error|Error during pre-loading|Loading errors encountered)	模组加载出错	加载失败
+crash.debug	Manually triggered debug crash	手动触发了调试崩溃	人工触发
+crash.connector	(?:Sinytra )?Connector.{0,40}(?:failed|error|could not).*	Connector（Fabric 兼容层）出错	Connector
+crash.connector.fabricmod	Fabric mod (\S+) (?:is not present|not found|is missing)	Fabric 模组 $1 不在	Connector
+
+# ---------------- 网络 ----------------
+net.bind.fail	Failed to bind to port.*	端口绑定失败	网络
+net.disconnected	Disconnected: (.*)	连接断开：$1	网络
+net.lost	Connection lost: (.*)	连接丢失：$1	网络
+net.lan.fail	(?:Couldn't|Failed to) (?:broadcast|ping)(?: LAN)?.*	局域网广播失败	网络
+
+# ---------------- 本包特有（本次日志实测） ----------------
+sodium.workaround	Sodium has applied one or more workarounds to prevent crashes or other issues on your system: \[(.*)\]	Sodium 已在你的系统上应用规避措施，防止崩溃或其他问题：[$1]	Sodium 驱动规避
+jarjar.dup.pair	Attempted to select two dependency jars from JarJar which have the same identification: (.+) in Mod File: (.+) and (.+) in Mod File: (.+)\. Using (.+)	JarJar 里有两个依赖 jar 标识相同：$1（$2）和 $3（$4），最终选用 $5	JarJar 依赖去重
+jarjar.source	Attempted to select a dependency jar for JarJar which was passed in as source: (\S+)\. Using Mod File: (.*)	JarJar 依赖 $1 已作为源码直接提供，不再从 Mod File 里选（$2）	JarJar 依赖来源
+jarjar.source.empty	Attempted to select a dependency jar for JarJar which was passed in as source: (\S+)\. Using Mod File:	JarJar 依赖 $1 已作为源码直接提供，没有对应的 Mod File	JarJar 依赖来源（Mod File 为空）
+at.file.missing	Access transformer file (\S+) provided by mod (\S+) does not exist!	模组 $2 声明的访问转换器文件 $1 不存在！	访问转换器
+at.invalid.final	Invalid access transform final state for target ([\w.$]+) FIELD (\w+)\. Referred in resources \[(.*)\]\.	访问转换器最终状态无效：目标 $1 的字段 $2（引用位置：$3）	访问转换器
+at.final.conflicts	Invalid AT final conflicts	访问转换器（AT）最终状态冲突：多个模组对同一个成员重复声明访问级别，合并后互相矛盾，启动在「模组扫描」阶段就崩了	访问转换器（真机：2026-11-28 启动崩溃的根因异常）
+
+# ---------------- 转换服务骨架（ModLauncher） ----------------
+ts.found.extra	Found additional transformation services from discovery services: (.*)	从发现服务里额外找到转换服务：$1	转换服务
+ts.found.list	Found transformer services : \[(.*)\]	已找到的转换服务：[$1]	转换服务
+ts.loading.service	Loading service (\S+)	正在加载服务 $1	转换服务
+ts.loaded.service	Loaded service (\S+)	已加载服务 $1	转换服务
+ts.init.service	Initializing transformation service (\S+)	正在初始化转换服务 $1	转换服务
+ts.inited.service	Initialized transformation service (\S+)	已初始化转换服务 $1	转换服务
+ts.mixin.booted	MixinService \[(.*)\] was successfully booted in (.*)	Mixin 服务 [$1] 已在 $2 中启动成功	Mixin
+ts.agent.add	Adding mixin platform agents for container (.*)	为容器 $1 添加 Mixin 平台代理	Mixin
+ts.agent.instance	Instancing new (\w+) for (.*)	为 $2 实例化 $1	Mixin
+ts.agent.accepted	(\w+) accepted container (.*)	$1 接受了容器 $2	Mixin
+ts.agent.rejected	(\w+) rejected container (.*)	$1 拒绝了容器 $2	Mixin
+ts.scan.begin	Beginning scan trigger - transformation service (\S+)	开始扫描：服务 $1	转换服务
+ts.scan.end	End scan trigger - transformation service (\S+)	结束扫描：服务 $1	转换服务
+
+# ---------------- CustomSkinLoader ----------------
+csl.launch	Launching CrashAssistantApp \((.*)\)	启动 CrashAssistantApp（$1）	CrashAssistant
+csl.loaded.bootstrap	Loaded CustomSkinLoader Bootstrap transformation service with (\d+) other service\(s\)	已加载 CustomSkinLoader 引导转换服务，同级服务共 $1 个	CustomSkinLoader
+csl.mixin.subsystem	SpongePowered MIXIN Subsystem Version=(\S+) Source=(.*) Service=(\S+) Env=(\S+)	SpongePowered Mixin 子系统：版本 $1，来源 $2，服务 $3，运行端 $4	Mixin
+csl.locator.init	Initializing customskinloader-locator for (\S+) mappings in (.*)	正在初始化 CustomSkinLoader 定位器（$1 映射，目录 $2）	CustomSkinLoader
+csl.locator.release	Releasing CustomSkinLoader Common jar to (.*)	释放 CustomSkinLoader 公共 jar 到 $1	CustomSkinLoader
+csl.locator.inited	Initialized customskinloader-locator with mod folder (.*) and Common jar (.*)	CustomSkinLoader 定位器初始化完成：模组目录 $1，公共 jar $2	CustomSkinLoader
+csl.read.entries	Read (\d+) entries from nested CustomSkinLoader Common jar	从内嵌的 CustomSkinLoader 公共 jar 读取了 $1 个条目	CustomSkinLoader
+csl.remap.entries	Remapped (\d+) entries from nested CustomSkinLoader Common jar	重映射了 $1 个条目	CustomSkinLoader
+
+# ---------------- FML 配置与扫描 ----------------
+fmlcfg.loaded	Loaded FML config from (.*)	已从 $1 读取 FML 配置	FML 配置
+fmlcfg.item	FMLConfig (\w+) is (.*)	FML 配置 $1 = $2	FML 配置
+scan.deps	Found (\d+) dependencies adding them to mods collection	发现 $1 个依赖，已加入模组集合	模组扫描
+scan.start	Scanning for mods and other resources to load\. We know (\d+) ways to find mods	开始扫描模组与其他资源，共 $1 种查找方式	模组扫描
+scan.dir	Scanning mods dir (.*) for mods	扫描模组目录 $1	模组扫描
+scan.skip.located	Skipping (.*) because it was already located earlier	跳过 $1（之前已定位过）	模组扫描
+scan.coords	Found mod coordinates from lists: \[(.*)\]	从清单里找到模组坐标：[$1]	模组扫描
+scan.loaded.mods	Successfully Loaded (\d+) mods\. Attempting to load dependencies\.\.\.	成功加载 $1 个模组，正在加载依赖……	模组扫描
+scan.coremod	Found coremod (\S+) with Javascript path (\S+)	找到 coremod $1（脚本 $2）	coremod
+scan.count	Found (\d+) mod files with (\d+) mods	发现 $1 个模组文件，共 $2 个模组	模组扫描
+scan.lang.provider	Found language provider (\S+), version (\S+)	找到语言提供者 $1（版本 $2）	模组扫描
+scan.system.mods	Configured system mods: \[(.*)\]	已配置系统模组：[$1]	模组扫描

@@ -140,7 +140,11 @@ def root(tracks):
 - 十六条版本轨道，从 1.20.1 到 26.3：Forge、NeoForge 各一条线，外加三条标了 beta 的 Fabric 线
 - 一个 jar 同时带游戏内命令、命令行和崩溃后的独立窗口
 
-> **只读**：OBA 只写自己那份报告和日志，不改动、不移动、不删除任何模组文件。
+> **先说声只读**：OBA 只写它自己的报告和日志，绝对不会改、挪或者删你的任何模组文件。
+>
+> **版本提醒**：你现在看到的是 **`2.2.1Bate` 测试版**，该版本与部分日志相关模组冲突（例如 Duplicate Entity UUID Fix）；如果必须共存请使用 `2.1.0`。
+>
+> **作者声明**：由于此模组有极高的优先级，请不要将其应用于你重要的或者正在运营的服务器或者存档。高优先级给其它组件造成的影响，及其它的任何问题及影响，此模组的贡献者不会承担！使用则代表你同意并接受可能的潜在的不稳定风险。
 
 ## 目录
 
@@ -295,12 +299,12 @@ OBA 的处理是：客户端启动时用 `javaw -cp <同一个 jar>` 再起一�
 ## 命令行
 
 ```text
-java -jar oba-mc1.21.1-2.2.0Bate.jar analyze <日志或目录>
-java -jar oba-mc1.21.1-2.2.0Bate.jar mods <游戏目录>
-java -jar oba-mc1.21.1-2.2.0Bate.jar mcreator <工程目录>
-java -jar oba-mc1.21.1-2.2.0Bate.jar watch <游戏目录>
-java -jar oba-mc1.21.1-2.2.0Bate.jar version
-java -jar oba-mc1.21.1-2.2.0Bate.jar dump --level game
+java -jar oba-mc1.21.1-2.2.1Bate.jar analyze <日志或目录>
+java -jar oba-mc1.21.1-2.2.1Bate.jar mods <游戏目录>
+java -jar oba-mc1.21.1-2.2.1Bate.jar mcreator <工程目录>
+java -jar oba-mc1.21.1-2.2.1Bate.jar watch <游戏目录>
+java -jar oba-mc1.21.1-2.2.1Bate.jar version
+java -jar oba-mc1.21.1-2.2.1Bate.jar dump --level game
 ```
 
 `analyze` 不带路径时读当前目录的 `logs/latest.log` 与 `crash-reports/`。常用开关：`--json` 出机器可读
@@ -534,7 +538,9 @@ ObaApi.note("mymod", "配置缺失，已退回默认值");
 ## 规则库文件
 
 规则库是不用重新打包就能加规则的那一层：纯 TSV 文本，放在 `<游戏目录>/config/oba/rules/`，改完
-`/oba rules reload` 生效。
+`/oba rules reload` 生效。这四张表跟着 jar 一起发：第一次启动时目录里缺哪张就从包里铺哪张，日志报一行
+「规则库已铺开」，已有的文件不动，升级不会把你改过的冲掉。所以不想要内置规则的时候，把目录里的文件删空就行，
+下次启动会再铺回来——真想彻底关掉，用配置文件里的 `rules.enabled=false`。
 
 | 文件 | 列 | 作用 |
 | --- | --- | --- |

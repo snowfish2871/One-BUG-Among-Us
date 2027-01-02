@@ -50,6 +50,12 @@ $srcs += Get-ChildItem (Join-Path $root "engine/tools") -Recurse -Filter *.java 
 & $javac -encoding UTF-8 -proc:none -cp $cp -d $out @srcs 2>&1 | Select-Object -First 20
 if ($LASTEXITCODE -ne 0) { throw "编译失败" }
 
+# 资源也要进类路径：规则库那几份表是随 jar 走的，自测里要用 getResourceAsStream 取
+$res = Join-Path $verDir "src/main/resources"
+if (Test-Path $res) {
+    Copy-Item (Join-Path $res "*") $out -Recurse -Force
+}
+
 # ---- 跑 ----
 Write-Host ""
 Write-Host "════════ 引擎自测 ════════"

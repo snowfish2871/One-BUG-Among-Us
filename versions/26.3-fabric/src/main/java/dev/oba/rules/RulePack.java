@@ -17,13 +17,19 @@ import java.util.stream.Stream;
  * obalang 规则库的读取与套用。
  *
  * <p>规则库本身是另一个仓库（{@code obalang/}）维护的 TSV：跳过、整句词典、正则规则、脱敏。
- * 这里只做「读进来、按约定顺序套一遍」，规则内容一律以那个仓库为准，OBA 不改写、不内置副本。
+ * 这里只做「读进来、按约定顺序套一遍」，规则内容一律以那个仓库为准，OBA 不改写。
  *
  * <p>四个文件放在 {@code <游戏目录>/config/oba/rules/}（相对路径可在配置里改）：
  * {@code skip.tsv}、{@code dict.tsv}、{@code rules.tsv}、{@code mask.tsv}。
  * 文件不在就跳过那一层，全部不在时 {@link #loaded()} 为 false。
+ *
+ * <p>jar 里带着一份同内容的表（{@code resources/obalang/}）。配置目录里缺哪个就铺哪个，
+ * 已经存在的一律不动，这样用户改过的规则不会被升级冲掉；规则库更新时也只管新文件。
  */
 public final class RulePack {
+
+    /** jar 内置的那份表，名字与磁盘上一致。 */
+    private static final String[] BUNDLED = {"skip.tsv", "dict.tsv", "rules.tsv", "mask.tsv"};
 
     private record Skip(Pattern regex, boolean lineScope, String reason) {
     }
@@ -50,11 +56,45 @@ public final class RulePack {
         if (dir == null || !Files.isDirectory(dir)) {
             return pack;
         }
+        seedDefaults(dir);
         pack.readSkip(dir.resolve("skip.tsv"));
         pack.readDict(dir.resolve("dict.tsv"));
         pack.readRules(dir.resolve("rules.tsv"));
         pack.readMask(dir.resolve("mask.tsv"));
         return pack;
+    }
+
+    /**
+     * 把 jar 里带的规则表铺到 {@code dir}：只写缺的，不覆盖已有的。
+     *
+     * <p>返回实际写下的文件名，给命令行和日志用来确认「这次装了几份」。
+     */
+    public static List<String> seedDefaults(Path dir) {
+        List<String> written = new ArrayList<>();
+        if (dir == null) {
+            return written;
+        }
+        try {
+            Files.createDirectories(dir);
+        } catch (IOException e) {
+            return written;
+        }
+        for (String name : BUNDLED) {
+            Path target = dir.resolve(name);
+            if (Files.exists(target)) {
+                continue;
+            }
+            try (java.io.InputStream in = RulePack.class.getResourceAsStream("/obalang/" + name)) {
+                if (in == null) {
+                    continue;
+                }
+                Files.copy(in, target);
+                written.add(name);
+            } catch (IOException ignored) {
+                // 铺不进去就当没有，读取那一层照旧跳过
+            }
+        }
+        return written;
     }
 
     /** 热替换：把一个已经读好的包的内容搬到当前实例上，避免各处持有旧引用。 */

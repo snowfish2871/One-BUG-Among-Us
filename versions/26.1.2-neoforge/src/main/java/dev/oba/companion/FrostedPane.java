@@ -22,6 +22,13 @@ import javax.swing.SwingUtilities;
 final class FrostedPane extends JPanel {
 
     private final boolean dark;
+    /** 上一次画出来的底色：窗口没动、尺寸没变、底图没换就直接贴，省掉每次重画一遍缩放和压白。 */
+    private BufferedImage cache;
+    private int cacheW = -1;
+    private int cacheH = -1;
+    private BufferedImage cacheImg;
+    private int cacheAtX = Integer.MIN_VALUE;
+    private int cacheAtY = Integer.MIN_VALUE;
 
     FrostedPane(LayoutManager layout, boolean dark) {
         super(layout);
@@ -31,39 +38,65 @@ final class FrostedPane extends JPanel {
 
     @Override
     protected void paintComponent(Graphics g) {
-        Graphics2D g2 = (Graphics2D) g.create();
+        BufferedImage img0 = GlassShell.backdrop();
+        javax.swing.JComponent host0 = GlassShell.backdropHost();
+        Point at0 = host0 == null ? null : SwingUtilities.convertPoint(this, 0, 0, host0);
+        int ax = at0 == null ? 0 : at0.x;
+        int ay = at0 == null ? 0 : at0.y;
+        if (cache != null && cacheW == getWidth() && cacheH == getHeight()
+                && cacheImg == img0 && cacheAtX == ax && cacheAtY == ay) {
+            g.drawImage(cache, 0, 0, null);
+            return;
+        }
+        BufferedImage built = paintToImage();
+        cache = built;
+        cacheW = getWidth();
+        cacheH = getHeight();
+        cacheImg = img0;
+        cacheAtX = ax;
+        cacheAtY = ay;
+        g.drawImage(built, 0, 0, null);
+    }
+
+    /** 把底色画进一张跟面板一样大的图。 */
+    private BufferedImage paintToImage() {
+        int w = Math.max(1, getWidth());
+        int h = Math.max(1, getHeight());
+        BufferedImage img = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g2 = img.createGraphics();
         boolean drew = false;
-        BufferedImage img = GlassShell.backdrop();
+        BufferedImage backdrop = GlassShell.backdrop();
         javax.swing.JComponent host = GlassShell.backdropHost();
         Rectangle rect = GlassShell.backdropRect();
-        if (img != null && host != null && rect != null) {
+        if (backdrop != null && host != null && rect != null) {
             Point at = SwingUtilities.convertPoint(this, 0, 0, host);
-            double kx = img.getWidth() / (double) rect.width;
-            double ky = img.getHeight() / (double) rect.height;
+            double kx = backdrop.getWidth() / (double) rect.width;
+            double ky = backdrop.getHeight() / (double) rect.height;
             int sx = (int) Math.floor((at.x - rect.x) * kx);
             int sy = (int) Math.floor((at.y - rect.y) * ky);
-            int sw = Math.max(1, (int) Math.ceil(getWidth() * kx));
-            int sh = Math.max(1, (int) Math.ceil(getHeight() * ky));
+            int sw = Math.max(1, (int) Math.ceil(w * kx));
+            int sh = Math.max(1, (int) Math.ceil(h * ky));
             // 窗口比底图大时（刚改完尺寸），越界的那几像素按边缘延伸，避免留黑边
-            sx = clamp(sx, 0, Math.max(0, img.getWidth() - 1));
-            sy = clamp(sy, 0, Math.max(0, img.getHeight() - 1));
-            int ex = Math.min(img.getWidth(), sx + sw);
-            int ey = Math.min(img.getHeight(), sy + sh);
+            sx = clamp(sx, 0, Math.max(0, backdrop.getWidth() - 1));
+            sy = clamp(sy, 0, Math.max(0, backdrop.getHeight() - 1));
+            int ex = Math.min(backdrop.getWidth(), sx + sw);
+            int ey = Math.min(backdrop.getHeight(), sy + sh);
             if (ex > sx && ey > sy) {
                 g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
                         RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-                g2.drawImage(img, 0, 0, getWidth(), getHeight(), sx, sy, ex, ey, null);
+                g2.drawImage(backdrop, 0, 0, w, h, sx, sy, ex, ey, null);
                 drew = true;
             }
         }
         if (!drew) {
             g2.setColor(dark ? new Color(0x2C, 0x2C, 0x30) : new Color(0xF2, 0xF3, 0xF7));
-            g2.fillRect(0, 0, getWidth(), getHeight());
+            g2.fillRect(0, 0, w, h);
         }
         // 一层很淡的白/黑，把壁纸的细节压下去，正文才看得清
         g2.setColor(dark ? new Color(18, 18, 21, 150) : new Color(255, 255, 255, 206));
-        g2.fillRect(0, 0, getWidth(), getHeight());
+        g2.fillRect(0, 0, w, h);
         g2.dispose();
+        return img;
     }
 
     private static int clamp(int v, int lo, int hi) {

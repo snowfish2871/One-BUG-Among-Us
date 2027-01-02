@@ -235,6 +235,15 @@ public final class Analyzer {
         int attributed = 0;
         Set<String> unmatchedRoots = new LinkedHashSet<>();
 
+        // 「缺成员」这一类异常（NoSuchMethod/NoSuchField/NoClassDefFound/ClassNotFound）的
+        // 栈帧数量和元凶是反的：被调用的那个库天然在调用链上游，帧多得很；
+        // 真正对不上号的调用方只在最顶上出现一帧。按帧数投票必然把库判成元凶，
+        // 而把库移出 mods 只会让整条依赖链一起坏掉。这里先把两边分清楚。
+        String missingKind = missingMemberKind(primaryRoots);
+        ModSource memberDeclarer = missingKind == null ? null
+                : resolveMemberDeclarer(missingKind, primaryRoots, index);
+        ModSource frameCaller = null;
+
         // 1. 归属栈帧
         for (StackTraceParser.ThrowableInfo t : scan.parsed().roots()) {
             if (!primaryRoots.contains(t)) {
@@ -272,6 +281,21 @@ public final class Analyzer {
                     } else {
                         weight *= match.confidence() + 0.4;
                     }
+                    boolean callerFrame = false;
+                    if (missingKind != null) {
+                        if (rootCause && frameCaller == null) {
+                            // 根因异常的第一帧：调用方。缺成员类异常里唯一有指向性的位置
+                            frameCaller = match.source();
+                            callerFrame = true;
+                            weight += 2.0;
+                        } else if (memberDeclarer != null && match.source() == memberDeclarer) {
+                            // 成员声明在它身上 = 它是被调用的那一方，链上帧多不算证据
+                            weight *= 0.10;
+                        } else {
+                            // 其它帧只是调用栈的中间层
+                            weight *= 0.20;
+                        }
+                    }
                     // 首帧加分只给「类名精确命中」的证据；包前缀那种弱匹配不能靠
                     // 栈顶位置就把置信度抬到「高」
                     if (firstInChain && frame.hasLineNumber() && !match.ambiguous()
@@ -288,8 +312,9 @@ public final class Analyzer {
                     if (match.ambiguous()) {
                         evValues.addAll(match.candidates());
                     }
-                    f.addEvidence(Diagnosis.Evidence.at("frame.owner",
-                            rootCause ? "evidence.frame.root" : "evidence.frame.outer",
+                    String evKey = callerFrame ? "evidence.frame.caller"
+                            : rootCause ? "evidence.frame.root" : "evidence.frame.outer";
+                    f.addEvidence(Diagnosis.Evidence.at("frame.owner", evKey,
                             evValues, weight, evLine, frame.location()));
                 }
             }
@@ -311,6 +336,11 @@ public final class Analyzer {
                         break;
                     }
                 }
+            }
+            // 缺成员类异常：规则按「成员声明在谁身上」归属，但那样指出来的是被调用的库。
+            // 元凶是按另一个版本编译的调用方，这里改指向它。
+            if (frameCaller != null && MISSING_MEMBER_RULES.contains(issue.rule())) {
+                blamed = frameCaller;
             }
             report.addIssue(issue.withSource(blamed));
             if (blamed != null) {
@@ -348,6 +378,23 @@ public final class Analyzer {
 
         report.setAttributedFrameCount(attributed);
         findings.values().forEach(report::addFinding);
+
+        // 缺成员类异常要把方向说清楚：缺的东西属于谁、按旧版本编译的是谁。
+        // 只说「模组和前版本不匹配」而不指名，用户很容易把被调用的那个库删掉。
+        if (missingKind != null && frameCaller != null) {
+            Diagnosis.Finding callerFinding = findings.get(frameCaller);
+            if (memberDeclarer != null && memberDeclarer != frameCaller) {
+                if (callerFinding != null) {
+                    callerFinding.addEvidence(Diagnosis.Evidence.of("missing.provider",
+                            "evidence.missingProvider",
+                            java.util.List.of(displayName(memberDeclarer), displayName(frameCaller)), 0));
+                }
+                report.addNote(Lang.get("note.missingMember",
+                        displayName(memberDeclarer), displayName(frameCaller)));
+            } else {
+                report.addNote(Lang.get("note.missingMember.unknown", displayName(frameCaller)));
+            }
+        }
 
         // 4. MCreator 识别
         if (opt.detectMcreator) {
@@ -817,6 +864,106 @@ public final class Analyzer {
             return className;
         }
         return segs[0] + "." + segs[1];
+    }
+
+    // ---- 缺成员类异常 ------------------------------------------------------
+
+    /**
+     * 这几条规则说的都是「某个类/方法/字段不在了」。
+     *
+     * <p>它们的归属和别的异常相反：规则按成员声明的位置归属，指向的是被调用的库；
+     * 真正对不上版本的是栈顶的调用方。这里单独列出来，免得被规则表牵着走。</p>
+     */
+    private static final java.util.Set<String> MISSING_MEMBER_RULES = java.util.Set.of(
+            "class.nosuchmethod", "class.nosuchfield", "class.noclassdef", "class.classnotfound");
+
+    /** 根因异常是「缺成员」家族时返回异常类型名，否则 null。 */
+    private static String missingMemberKind(java.util.Set<StackTraceParser.ThrowableInfo> roots) {
+        for (StackTraceParser.ThrowableInfo t : roots) {
+            String head = t.rootHeadline();
+            if (head == null || head.isEmpty()) {
+                head = t.headline();
+            }
+            if (head == null) {
+                continue;
+            }
+            for (String kind : new String[]{"NoSuchMethodError", "NoSuchFieldError",
+                    "NoClassDefFoundError", "ClassNotFoundException"}) {
+                if (head.contains(kind)) {
+                    return kind;
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 从异常消息里抠出「成员声明在哪个类上」，再换成提供它的模组。
+     *
+     * <p>消息格式跟着 JDK 版本变：{@code 'a.b.C.m(java.lang.String)'}、
+     * {@code a.b.C: field}、{@code Class a.b.C does not have member field 'x'}/{@code 'm'}、
+     * {@code a.b.C}（NoClassDefFound/ClassNotFound）。认不出来就算了，调用方照样判。</p>
+     */
+    private static ModSource resolveMemberDeclarer(String kind,
+                                                   java.util.Set<StackTraceParser.ThrowableInfo> roots,
+                                                   ClassIndex index) {
+        if (index == null) {
+            return null;
+        }
+        for (StackTraceParser.ThrowableInfo t : roots) {
+            String head = t.rootHeadline();
+            if (head == null || head.isEmpty()) {
+                head = t.headline();
+            }
+            String cls = declaringClassOf(kind, head);
+            if (cls == null || cls.isEmpty()) {
+                continue;
+            }
+            ClassIndex.Match match = index.resolve(cls);
+            if (match != null && match.source() != null) {
+                return match.source();
+            }
+        }
+        return null;
+    }
+
+    static String declaringClassOf(String kind, String headline) {
+        if (headline == null) {
+            return null;
+        }
+        int colon = headline.indexOf(':');
+        String rest = colon >= 0 ? headline.substring(colon + 1).trim() : headline.trim();
+        // Class a.b.C does not have member field 'x' / does not have member method 'm'
+        int clsWord = rest.indexOf("Class ");
+        if (clsWord >= 0) {
+            rest = rest.substring(clsWord + 6).trim();
+        }
+        if (!rest.isEmpty() && (rest.charAt(0) == '\'')) {
+            rest = rest.substring(1);
+        }
+        // NoSuchMethodError 的消息：全限定签名，参数表之前是「类.方法」
+        int paren = rest.indexOf('(');
+        if (paren > 0) {
+            rest = rest.substring(0, paren);
+        }
+        int space = rest.indexOf(' ');
+        if (space > 0) {
+            rest = rest.substring(0, space);
+        }
+        int colon2 = rest.indexOf(':');
+        if (colon2 > 0) {
+            rest = rest.substring(0, colon2);
+        }
+        rest = rest.replace('/', '.').replace("'", "").trim();
+        // 缺类的那两种异常，消息里给的就是类的全名，没有方法名要剪
+        if ("NoClassDefFoundError".equals(kind) || "ClassNotFoundException".equals(kind)) {
+            return rest;
+        }
+        int dot = rest.lastIndexOf('.');
+        if (dot <= 0) {
+            return rest;
+        }
+        return rest.substring(0, dot);
     }
 
     // ---- 故障事件切分 ------------------------------------------------------

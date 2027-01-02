@@ -26,3 +26,4 @@ Thumbs.db
 
 # 各版本轨道的字体副本：字体只保留 engine/main/resources/fonts 一份
 versions/*/src/main/resources/fonts/
+__pycache__/

@@ -63,10 +63,16 @@ public final class ObaLifecycle {
     public void reloadRules() {
         try {
             java.nio.file.Path dir = rulesDirectory();
+            // jar 里带着一份表：目录里缺哪个就铺哪个，已有的不动
+            java.util.List<String> seeded = dev.oba.rules.RulePack.seedDefaults(dir);
             dev.oba.rules.RulePack fresh = dev.oba.rules.RulePack.load(dir);
             rules.reload(fresh);
             // 分析流程是无状态跑的，从静态入口取当前这一份
             dev.oba.rules.RulePack.active(rules);
+            if (!seeded.isEmpty()) {
+                LOGGER.info("{}" + Lang.get("rules.installed", dir,
+                        seeded.size(), String.join(" ", seeded)), Oba.LOG_PREFIX);
+            }
         } catch (Throwable t) {
             LOGGER.debug("{}rules reload failed: {}", Oba.LOG_PREFIX, t.toString());
         }

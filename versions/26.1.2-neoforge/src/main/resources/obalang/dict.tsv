@@ -1,0 +1,35 @@
+# 整句精确词典：日志消息（去掉日志头之后的部分）与原文完全相等时直接取译文。
+# 只放固定不变的句子；带参数的一律写成 rules.tsv 里的正则。
+# 列：原文 <TAB> 译文
+
+Searching for graphics cards...	正在搜索显卡……
+Modifying process environment to apply workarounds for the NVIDIA graphics driver...	正在修改进程环境，以应用 NVIDIA 显卡驱动的规避措施……
+This is not necessarily an issue, but it may result in certain features or optimizations being disabled. You can sometimes fix these issues by upgrading your graphics driver.	这不一定是问题，但可能导致部分特性或优化被禁用。升级显卡驱动有时能解决。
+CrashAssistantApp process successfully started.	CrashAssistantApp 进程已启动。
+Applying default options...	正在应用默认选项……
+Initialising Mixin Platform Manager	正在初始化 Mixin 平台管理器
+Found Runtime Dist Cleaner	找到运行时端隔离清理器
+Skipping Forge ModDirTransformerDiscoverer setup on NeoForge	当前是 NeoForge，跳过 Forge 的 ModDirTransformerDiscoverer 初始化
+Setting up basic FML game directories	正在建立 FML 游戏目录
+Loading configuration	正在加载配置
+Preparing launch handler	正在准备启动处理器
+Initiating mod scan	开始扫描模组
+Initializing CustomSkinLoader Bootstrap transformation service	正在初始化 CustomSkinLoader 引导转换服务
+Stopping server	正在关闭服务器
+Saving worlds	正在保存世界
+Saving players	正在保存玩家数据
+Saved the game	游戏已保存
+Unloading chunks	正在卸载区块
+Stopping!	正在停止！
+Pausing level threads...	正在暂停存档线程……
+All chunks are saved	所有区块已保存
+Loading properties	正在读取服务器配置
+Generating keypair	正在生成密钥对
+Generating world	正在生成世界
+Watching Server thread	正在监控服务器线程
+Server thread dump (Look for the thread stuck in the loop):	服务器线程转储（找卡在循环里的那个线程）：
+Discovering transformation services	正在发现转换服务
+Transformation services loading	转换服务加载中
+Configuring option handling for services	正在为各服务配置参数处理
+Transformation services initializing	转换服务初始化中
+Transformation services begin scanning	转换服务开始扫描

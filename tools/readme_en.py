@@ -281,7 +281,11 @@ mod file.
 - Sixteen version tracks, 1.20.1 through 26.3: separate Forge and NeoForge lines plus three beta Fabric lines
 - One jar carries the in-game commands, the command line, and the post-crash window
 
-> **Read only**: OBA writes its own report and log, and never modifies, moves or deletes a mod file.
+> **Read-only promise**: OBA only writes its own logs and reports. It will never edit, move, or delete any of your mod files.
+>
+> **Version note**: This is the **`2.2.1Bate`** build, a test version rather than a stable release. It conflicts with some log-related mods (Duplicate Entity UUID Fix, for example); if you must run them side by side, use `2.1.0`.
+>
+> **Author's Note**: Because this mod runs with extremely high priority, please do **not** use it on important or live/production servers or saves. The contributors take no responsibility for any impact its high priority may have on other components, or for any other issues or side effects! Using this mod means you agree to and accept any potential instability risks.
 
 ## Contents
 
@@ -492,12 +496,12 @@ crash: `java -cp <jar> dev.oba.companion.CompanionMain --demo`.
 ## Command line
 
 ```text
-java -jar oba-mc1.21.1-2.2.0Bate.jar analyze <log or directory>
-java -jar oba-mc1.21.1-2.2.0Bate.jar mods <game directory>
-java -jar oba-mc1.21.1-2.2.0Bate.jar mcreator <project directory>
-java -jar oba-mc1.21.1-2.2.0Bate.jar watch <game directory>
-java -jar oba-mc1.21.1-2.2.0Bate.jar version
-java -jar oba-mc1.21.1-2.2.0Bate.jar dump --level game
+java -jar oba-mc1.21.1-2.2.1Bate.jar analyze <log or directory>
+java -jar oba-mc1.21.1-2.2.1Bate.jar mods <game directory>
+java -jar oba-mc1.21.1-2.2.1Bate.jar mcreator <project directory>
+java -jar oba-mc1.21.1-2.2.1Bate.jar watch <game directory>
+java -jar oba-mc1.21.1-2.2.1Bate.jar version
+java -jar oba-mc1.21.1-2.2.1Bate.jar dump --level game
 ```
 
 `analyze` with no argument reads `logs/latest.log` and `crash-reports/` from the working directory.
@@ -742,7 +746,10 @@ The full contract (method table, five rules, compatibility) is in [docs/mod-api.
 ## Rule files
 
 The rule pack is the layer you can extend without rebuilding: plain TSV files in
-`<game dir>/config/oba/rules/`, reloaded with `/oba rules reload`.
+`<game dir>/config/oba/rules/`, reloaded with `/oba rules reload`. The four files ship inside the jar: on
+first start any missing one is written out from the jar and the log says so, existing files are left alone,
+so an upgrade never overwrites your edits. Empty the directory to get the shipped copies back on the next
+start; set `rules.enabled=false` to turn the layer off entirely.
 
 | File | Columns | Purpose |
 | --- | --- | --- |

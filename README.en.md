@@ -18,7 +18,7 @@ English | [简体中文](README.md)
 
 > **Read-only promise**: OBA only writes its own logs and reports. It will never edit, move, or delete any of your mod files.
 >
-> **Version note**: This is the **`2.2.0Bate`** build, a test version rather than a stable release. If you want the stable build, use `2.1.0`.
+> **Version note**: This is the **`2.2.1Bate`** build, a test version rather than a stable release. It conflicts with some log-related mods (Duplicate Entity UUID Fix, for example); if you must run them side by side, use `2.1.0`.
 >
 > **Author's Note**: Because this mod runs with extremely high priority, please do **not** use it on important or live/production servers or saves. The contributors take no responsibility for any impact its high priority may have on other components, or for any other issues or side effects! Using this mod means you agree to and accept any potential instability risks.
 
@@ -28,6 +28,7 @@ English | [简体中文](README.md)
 - [Supported Versions](#supported-versions)
 - [What's New in 2.1.0](#whats-new-in-210)
 - [What Changed in 2.2.0Bate](#what-changed-in-220bate)
+- [What Changed in 2.2.1Bate](#what-changed-in-221bate)
 - [Crashes It Can Catch](#crashes-it-can-catch)
 - [In-Game Commands](#in-game-commands)
 - [The Post-Crash Popup Window](#the-post-crash-popup-window)
@@ -54,19 +55,19 @@ Under the hood, OBA works a lot like a seasoned player reading a log by hand: fi
 
 | Minecraft | Loader | Java | File |
 |---|---|---|---|
-| 1.20.1 | Forge 47 line (built against 47.4.26) | 17 | `oba-mc1.20.1-forge-2.2.0Bate.jar` |
-| 1.20.2 / 1.20.3 / 1.20.4 | Forge 49 line (built against 49.2.13) | 17 | `oba-mc1.20.2-1.20.4-forge-2.2.0Bate.jar` |
-| 1.20.2 / 1.20.3 / 1.20.4 | NeoForge 20.2 line (built against 20.2.93) | 17 | `oba-mc1.20.2-1.20.4-neoforge-2.2.0Bate.jar` |
-| 1.20.6 (Forge skipped 1.20.5) | Forge 50 line (built against 50.2.14) | 21 | `oba-mc1.20.5-1.20.6-forge-2.2.0Bate.jar` |
-| 1.20.5 / 1.20.6 | NeoForge 20.5 line (built against 20.5.21-beta) | 21 | `oba-mc1.20.5-1.20.6-neoforge-2.2.0Bate.jar` |
-| 1.21.1 | Forge 52 line (built against 52.1.20) | 21 | `oba-mc1.21.1-forge-2.2.0Bate.jar` |
-| 1.21 – 1.21.x | NeoForge 21.1 line | 21 | `oba-mc1.21.1-neoforge-2.2.0Bate.jar` |
-| 26.1.2 | Forge 64 line (built against 26.1.2-64.1.6) | 25 | `oba-mc26.1.2-forge-2.2.0Bate.jar` |
-| 26.1.2 | NeoForge 26.1.2 line (built against 26.1.2.130) | 25 | `oba-mc26.1.2-neoforge-2.2.0Bate.jar` |
-| 26.2 | Forge 26.2 line (built against 26.2-65.1.5) | 25 | `oba-mc26.2-forge-2.2.0Bate.jar` |
-| 26.2 | NeoForge 26.2 line (built against 26.2.0.93) | 25 | `oba-mc26.2-neoforge-2.2.0Bate.jar` |
-| 26.3 | Forge 66 line (built against 26.3-66.1.9) | 25 | `oba-mc26.3-forge-2.2.0Bate.jar` |
-| 26.3 | NeoForge 26.3 line (built against 26.3.0.117) | 25 | `oba-mc26.3-neoforge-2.2.0Bate.jar` |
+| 1.20.1 | Forge 47 line (built against 47.4.26) | 17 | `oba-mc1.20.1-forge-2.2.1Bate.jar` |
+| 1.20.2 / 1.20.3 / 1.20.4 | Forge 49 line (built against 49.2.13) | 17 | `oba-mc1.20.2-1.20.4-forge-2.2.1Bate.jar` |
+| 1.20.2 / 1.20.3 / 1.20.4 | NeoForge 20.2 line (built against 20.2.93) | 17 | `oba-mc1.20.2-1.20.4-neoforge-2.2.1Bate.jar` |
+| 1.20.6 (Forge skipped 1.20.5) | Forge 50 line (built against 50.2.14) | 21 | `oba-mc1.20.5-1.20.6-forge-2.2.1Bate.jar` |
+| 1.20.5 / 1.20.6 | NeoForge 20.5 line (built against 20.5.21-beta) | 21 | `oba-mc1.20.5-1.20.6-neoforge-2.2.1Bate.jar` |
+| 1.21.1 | Forge 52 line (built against 52.1.20) | 21 | `oba-mc1.21.1-forge-2.2.1Bate.jar` |
+| 1.21 – 1.21.x | NeoForge 21.1 line | 21 | `oba-mc1.21.1-neoforge-2.2.1Bate.jar` |
+| 26.1.2 | Forge 64 line (built against 26.1.2-64.1.6) | 25 | `oba-mc26.1.2-forge-2.2.1Bate.jar` |
+| 26.1.2 | NeoForge 26.1.2 line (built against 26.1.2.130) | 25 | `oba-mc26.1.2-neoforge-2.2.1Bate.jar` |
+| 26.2 | Forge 26.2 line (built against 26.2-65.1.5) | 25 | `oba-mc26.2-forge-2.2.1Bate.jar` |
+| 26.2 | NeoForge 26.2 line (built against 26.2.0.93) | 25 | `oba-mc26.2-neoforge-2.2.1Bate.jar` |
+| 26.3 | Forge 66 line (built against 26.3-66.1.9) | 25 | `oba-mc26.3-forge-2.2.1Bate.jar` |
+| 26.3 | NeoForge 26.3 line (built against 26.3.0.117) | 25 | `oba-mc26.3-neoforge-2.2.1Bate.jar` |
 
 1.20.1 is Forge-only; every range from 1.20.2 through 26.3 gets both a Forge and a NeoForge build (13 tracks total). Forge and NeoForge builds in the same range share the same core engine and only differ in a thin loader adapter.
 
@@ -81,6 +82,14 @@ Older builds mostly sat around waiting for error logs. Version 2.1.0 fills in th
 - **Lag hunting & flame graphs**: Samples live thread stacks and tracks tick p50, p95, p99, and the worst stutter. `/oba lag flame` draws the collapsed stacks right into the companion window and saves `OBAlag/OBAlag<timestamp>.md|.json`; `/oba lag alloc` ranks which mods are causing allocation spikes.
 - **Local memory dumps**: Saves `.dmp` files into `OBADump/` that open straight in WinDbg—pick thread-only, game-memory, or full mode. Triggered by a crash, a suspected GC leak, or manually. Read-only and strictly local; nothing ever gets uploaded.
 - **Nicer post-crash window**: Pops up in a separate process after the game closes, renders reports as Markdown by default, and gives you quick buttons along the bottom bar to open the report, game log, OBA log, or dump folder.
+
+## What Changed in 2.2.1Bate
+
+Three things, all of them found right after 2.2.0Bate went out.
+
+- **The rule tables ship in the jar now.** The four `.tsv` files (`skip`, `dict`, `rules`, `mask`) used to live only in the repo, so editing them changed nothing for anyone running the jar. They are bundled now, and the first launch copies them into `config/oba/rules/`, adding only what is missing. A table you edited yourself is never overwritten.
+- **Missing-member errors no longer point at the wrong mod.** `NoSuchMethodError`, `NoSuchFieldError`, `NoClassDefFoundError` and `ClassNotFoundException` used to be attributed to whichever mod declared the member. That mod sits upstream in the call chain and owns most of the frames, so frame counting always landed on it — and removing it breaks everything that depends on it. The verdict now follows the first eligible caller frame, names both sides in a note, and says plainly when it cannot tell.
+- **The companion window stopped stuttering.** Every repaint redrew the shadow, the frosted backdrop and the sheen in software, a bit over thirty milliseconds a frame. Those layers are now cached into a single image, and the window no longer forces itself to the front every time it wakes. A full repaint went from 36.5 ms to 8–10 ms at 1080p with 150% scaling.
 
 ## What Changed in 2.2.0Bate
 
@@ -177,11 +186,11 @@ java -cp <oba.jar> dev.oba.companion.CompanionMain --demo
 The same jar doubles as a handy terminal tool—great for checking a friend's logs or hooking into scripts:
 
 ```bash
-java -jar oba-mc1.21.1-neoforge-2.2.0Bate.jar analyze <log or directory>
-java -jar oba-mc1.21.1-neoforge-2.2.0Bate.jar mods <game directory>
-java -jar oba-mc1.21.1-neoforge-2.2.0Bate.jar mcreator <project directory>
-java -jar oba-mc1.21.1-neoforge-2.2.0Bate.jar watch <game directory>
-java -jar oba-mc1.21.1-neoforge-2.2.0Bate.jar version
+java -jar oba-mc1.21.1-neoforge-2.2.1Bate.jar analyze <log or directory>
+java -jar oba-mc1.21.1-neoforge-2.2.1Bate.jar mods <game directory>
+java -jar oba-mc1.21.1-neoforge-2.2.1Bate.jar mcreator <project directory>
+java -jar oba-mc1.21.1-neoforge-2.2.1Bate.jar watch <game directory>
+java -jar oba-mc1.21.1-neoforge-2.2.1Bate.jar version
 ```
 
 - Running `analyze` with no path reads `logs/latest.log` and `crash-reports/` in your current directory.
@@ -404,7 +413,7 @@ The log collector has to attach before other mods' constructors blow up, otherwi
 `ObaRegression.java` in the repo root packs 13 real-world crash test cases and runs as a single file:
 
 ```bash
-java -cp oba-mc1.21.1-neoforge-2.2.0Bate.jar ObaRegression.java examples
+java -cp oba-mc1.21.1-neoforge-2.2.1Bate.jar ObaRegression.java examples
 ```
 
 It reads samples from `examples/`, writes temp test files to the system temp folder, and exits with `1` if anything fails. Covers dual collection, incident splitting, shared class names, stale crash reports, and manual crashes (doesn't cover live game launches, GUI, or per-version compatibility).

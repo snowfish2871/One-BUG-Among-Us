@@ -1,0 +1,35 @@
+# 跳过规则：命中的行/句不翻译，原样输出。
+# 列：scope <TAB> id <TAB> 正则 <TAB> 原因
+# scope=line  整行匹配（先于解析，管堆栈帧这类没有日志头的行）
+# scope=msg   消息体匹配
+# 两种 scope 的语义都是「前缀命中」= Java 的 Matcher.lookingAt()，不是 matches()。
+# 只放「翻译没有意义」的噪音；诊断类句子不能放这里，否则会盖掉后面的规则。
+
+line	skip.line.stack	^\s+at [\w.$/]+	堆栈帧：只有类名/方法名/行号
+line	skip.line.caused_by	^Caused by: 	异常链的 Caused by 行
+line	skip.line.suppressed	^Suppressed: 	异常链的 Suppressed 行
+line	skip.line.more	^\s*\.\.\. \d+ more	堆栈折叠行
+line	skip.line.jvm_warning	^WARNING: 	JVM 自身告警，没有日志头
+
+msg	skip.msg.indent	^\s	以空白开头的续行/对齐行（实现清单、配置明细）
+msg	skip.msg.blank	^$	空消息
+msg	skip.msg.mod_candidate	Considering mod file candidate	模组候选文件枚举，一个文件一行
+msg	skip.msg.found_mod_file	Found mod file "	模组发现清单，一个文件一行
+msg	skip.msg.found_library	Found library file "	jar-in-jar 库文件清单
+msg	skip.msg.found_gamelibrary	Found gamelibrary file "	jar-in-jar 游戏库清单
+msg	skip.msg.found_lang_file	Found lang file "	语言文件清单
+msg	skip.msg.found_valid_mod	Found valid mod file 	模组文件逐个校验通过
+msg	skip.msg.found_mixin_config	Found mixin config MixinConfig\[	Mixin 配置逐项清单
+msg	skip.msg.found_metainf	Found META-INF/	模组描述文件的类型清单
+msg	skip.msg.loading_mod_file	Loading mod file 	模组文件逐个加载（语言声明是内部结构）
+msg	skip.msg.adding_at	Adding Access Transformer in	访问转换器逐项挂载
+msg	skip.msg.loading_at	Loading access transformer 	访问转换器逐项加载
+msg	skip.msg.loaded_at	Loaded access transformer 	访问转换器逐项加载完成
+msg	skip.msg.jarjar_metadata	Failed to load resource META-INF\\jarjar\\metadata\.json	jar 里没有 jarjar 元数据，属正常情况
+msg	skip.msg.trying_locator	Trying locator 	模组定位器轮询
+msg	skip.msg.locator_found	Locator .* found \d+ mods, 	定位器扫描结果统计
+msg	skip.msg.service_impl	Found \d+ implementations of 	服务实现清单的表头
+msg	skip.msg.path_is	Path [A-Z]+ is 	游戏目录路径枚举
+msg	skip.msg.located_paths	Located paths when launch context was created:	启动类路径清单
+msg	skip.msg.processed_jar	Processing mod file 	模组文件预处理
+msg	skip.msg.mod_list_header	\s*Mod List:	模组清单表头

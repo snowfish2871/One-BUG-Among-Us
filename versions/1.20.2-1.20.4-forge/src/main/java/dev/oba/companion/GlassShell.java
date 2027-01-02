@@ -222,7 +222,6 @@ final class GlassShell {
         try {
             javax.swing.SwingUtilities.invokeAndWait(() -> {
                 frame.setVisible(true);
-                frame.toFront();
             });
         } catch (Throwable ignored) {
             // 露不出来也只是下一帧的事
@@ -316,20 +315,43 @@ final class GlassShell {
             this.dark = dark;
         }
 
+        private BufferedImage chrome;
+        private int chromeW = -1;
+        private int chromeH = -1;
+        private BufferedImage chromeBlur;
+
         @Override
         protected void paintComponent(Graphics g) {
-            Graphics2D g2 = (Graphics2D) g.create();
-            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
-
             int w = getWidth();
             int h = getHeight();
             int cw = w - SHADOW * 2;
             int ch = h - SHADOW * 2;
             if (cw < 8 || ch < 8) {
-                g2.dispose();
                 return;
             }
+            if (blurred != null) {
+                LAST_BACKDROP = blurred;
+                LAST_HOST = this;
+            }
+            // 阴影、底图、着色、高光都是常量，只有窗口大小或底图换了才重画。
+            // 以前每帧重画一遍：24 层阴影 + 229 条磨砂线 + 整幅底图缩放，光这一项就三十多毫秒
+            BufferedImage img = chrome;
+            if (img == null || chromeW != w || chromeH != h || chromeBlur != blurred) {
+                img = buildChrome(w, h, cw, ch);
+                chrome = img;
+                chromeW = w;
+                chromeH = h;
+                chromeBlur = blurred;
+            }
+            g.drawImage(img, 0, 0, null);
+        }
+
+        /** 把外壳画进一张图：外阴影、模糊底图、磨砂线、着色、斜向高光、两条高光边。 */
+        private BufferedImage buildChrome(int w, int h, int cw, int ch) {
+            BufferedImage img = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+            Graphics2D g2 = img.createGraphics();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
 
             // 外阴影：从外到内画一圈逐渐变实的圆角矩形，充当 Windows 无边框窗口丢掉的系统阴影
             for (int i = 0; i < SHADOW; i++) {
@@ -345,8 +367,6 @@ final class GlassShell {
             Graphics2D bg = (Graphics2D) g2.create();
             bg.clip(body);
             if (blurred != null) {
-                LAST_BACKDROP = blurred;
-                LAST_HOST = this;
                 bg.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
                         RenderingHints.VALUE_INTERPOLATION_BILINEAR);
                 bg.drawImage(blurred, SHADOW, SHADOW, cw, ch, null);
@@ -389,6 +409,7 @@ final class GlassShell {
                     cw - 1, 1.2f, RADIUS, RADIUS));
             edge.dispose();
             g2.dispose();
+            return img;
         }
 
         @Override

@@ -18,7 +18,7 @@
 
 > **先说声只读**：OBA 只写它自己的报告和日志，绝对不会改、挪或者删你的任何模组文件。
 >
-> **版本提醒**：你现在看到的是 **`2.2.0Bate` 测试版**，不是正式版；想要稳一点的正式版请用 `2.1.0`。
+> **版本提醒**：你现在看到的是 **`2.2.1Bate` 测试版**，该版本与部分日志相关模组冲突（例如 Duplicate Entity UUID Fix）；如果必须共存请使用 `2.1.0`。
 >
 > **作者声明**：由于此模组有极高的优先级，请不要将其应用于你重要的或者正在运营的服务器或者存档。高优先级给其它组件造成的影响，及其它的任何问题及影响，此模组的贡献者不会承担！使用则代表你同意并接受可能的潜在的不稳定风险。
 
@@ -28,6 +28,7 @@
 - [支持哪些版本](#支持哪些版本)
 - [2.1.0 都加了些啥](#210-都加了些啥)
 - [2.2.0Bate 都改了些啥](#220bate-都改了些啥)
+- [2.2.1Bate 都改了些啥](#221bate-都改了些啥)
 - [哪些翻车现场它都能查](#哪些翻车现场它都能查)
 - [游戏里怎么操作](#游戏里怎么操作)
 - [游戏崩了之后的独立弹窗](#游戏崩了之后的独立弹窗)
@@ -54,19 +55,19 @@ OBA 查错的思路其实跟老玩家手动翻日志一模一样：日志进来�
 
 | Minecraft | 加载器 | Java | 对应文件 |
 |---|---|---|---|
-| 1.20.1 | Forge 47 线（基于 47.4.26 构建） | 17 | `oba-mc1.20.1-forge-2.2.0Bate.jar` |
-| 1.20.2 / 1.20.3 / 1.20.4 | Forge 49 线（基于 49.2.13 构建） | 17 | `oba-mc1.20.2-1.20.4-forge-2.2.0Bate.jar` |
-| 1.20.2 / 1.20.3 / 1.20.4 | NeoForge 20.2 线（基于 20.2.93 构建） | 17 | `oba-mc1.20.2-1.20.4-neoforge-2.2.0Bate.jar` |
-| 1.20.6（Forge 跳过了 1.20.5） | Forge 50 线（基于 50.2.14 构建） | 21 | `oba-mc1.20.5-1.20.6-forge-2.2.0Bate.jar` |
-| 1.20.5 / 1.20.6 | NeoForge 20.5 线（基于 20.5.21-beta 构建） | 21 | `oba-mc1.20.5-1.20.6-neoforge-2.2.0Bate.jar` |
-| 1.21.1 | Forge 52 线（基于 52.1.20 构建） | 21 | `oba-mc1.21.1-forge-2.2.0Bate.jar` |
-| 1.21 ~ 1.21.x | NeoForge 21.1 线 | 21 | `oba-mc1.21.1-neoforge-2.2.0Bate.jar` |
-| 26.1.2 | Forge 64 线（基于 26.1.2-64.1.6 构建） | 25 | `oba-mc26.1.2-forge-2.2.0Bate.jar` |
-| 26.1.2 | NeoForge 26.1.2 线（基于 26.1.2.130 构建） | 25 | `oba-mc26.1.2-neoforge-2.2.0Bate.jar` |
-| 26.2 | Forge 26.2 线（基于 26.2-65.1.5 构建） | 25 | `oba-mc26.2-forge-2.2.0Bate.jar` |
-| 26.2 | NeoForge 26.2 线（基于 26.2.0.93 构建） | 25 | `oba-mc26.2-neoforge-2.2.0Bate.jar` |
-| 26.3 | Forge 66 线（基于 26.3-66.1.9 构建） | 25 | `oba-mc26.3-forge-2.2.0Bate.jar` |
-| 26.3 | NeoForge 26.3 线（基于 26.3.0.117 构建） | 25 | `oba-mc26.3-neoforge-2.2.0Bate.jar` |
+| 1.20.1 | Forge 47 线（基于 47.4.26 构建） | 17 | `oba-mc1.20.1-forge-2.2.1Bate.jar` |
+| 1.20.2 / 1.20.3 / 1.20.4 | Forge 49 线（基于 49.2.13 构建） | 17 | `oba-mc1.20.2-1.20.4-forge-2.2.1Bate.jar` |
+| 1.20.2 / 1.20.3 / 1.20.4 | NeoForge 20.2 线（基于 20.2.93 构建） | 17 | `oba-mc1.20.2-1.20.4-neoforge-2.2.1Bate.jar` |
+| 1.20.6（Forge 跳过了 1.20.5） | Forge 50 线（基于 50.2.14 构建） | 21 | `oba-mc1.20.5-1.20.6-forge-2.2.1Bate.jar` |
+| 1.20.5 / 1.20.6 | NeoForge 20.5 线（基于 20.5.21-beta 构建） | 21 | `oba-mc1.20.5-1.20.6-neoforge-2.2.1Bate.jar` |
+| 1.21.1 | Forge 52 线（基于 52.1.20 构建） | 21 | `oba-mc1.21.1-forge-2.2.1Bate.jar` |
+| 1.21 ~ 1.21.x | NeoForge 21.1 线 | 21 | `oba-mc1.21.1-neoforge-2.2.1Bate.jar` |
+| 26.1.2 | Forge 64 线（基于 26.1.2-64.1.6 构建） | 25 | `oba-mc26.1.2-forge-2.2.1Bate.jar` |
+| 26.1.2 | NeoForge 26.1.2 线（基于 26.1.2.130 构建） | 25 | `oba-mc26.1.2-neoforge-2.2.1Bate.jar` |
+| 26.2 | Forge 26.2 线（基于 26.2-65.1.5 构建） | 25 | `oba-mc26.2-forge-2.2.1Bate.jar` |
+| 26.2 | NeoForge 26.2 线（基于 26.2.0.93 构建） | 25 | `oba-mc26.2-neoforge-2.2.1Bate.jar` |
+| 26.3 | Forge 66 线（基于 26.3-66.1.9 构建） | 25 | `oba-mc26.3-forge-2.2.1Bate.jar` |
+| 26.3 | NeoForge 26.3 线（基于 26.3.0.117 构建） | 25 | `oba-mc26.3-neoforge-2.2.1Bate.jar` |
 
 1.20.1 只有 Forge 版；从 1.20.2 到 26.3 每个版本段都是 Forge 和 NeoForge 各一条（一共 13 条）。同一版本段的两个包底层共用一套引擎代码，只是套了一层各自的加载器适配。
 
@@ -81,6 +82,14 @@ OBA 查错的思路其实跟老玩家手动翻日志一模一样：日志进来�
 - **抓卡顿还能画火焰图**：后台采样存活线程栈，按 tick 算出 p50 / p95 / p99 和最卡的那一下。敲 `/oba lag flame` 直接把折叠栈画进独立窗口，同时存成 `OBAlag/OBAlag<时间>.md|.json`；想看哪个模组在疯狂吃内存，敲 `/oba lag alloc` 按模组排个榜。
 - **本地内存转储**：在 `OBADump/` 里生成 WinDbg 能直接打开的 `.dmp` 文件，可选只记线程、只记游戏内存或者全量。崩溃、疑似 GC 泄漏或者手动都能触发——只读内存、纯本地，绝不往外发数据。
 - **崩完弹窗更顺眼了**：游戏退掉之后独立进程自动弹报告窗口，默认按 Markdown 排版，底栏直接给了几个按钮，一点就能开报告、游戏日志、OBA 日志和转储文件夹。
+
+## 2.2.1Bate 都改了些啥
+
+这一版只动三处，全是 2.2.0Bate 发出去之后当场撞上的。
+
+- **规则库跟着 jar 走了**。四张 `.tsv`（`skip` / `dict` / `rules` / `mask`）以前只躺在仓库里，jar 里没有，所以改完表、重新出包，用户那边跑的还是老规则。现在四张表打进 jar，第一次启动往 `config/oba/rules/` 铺一份，缺哪张补哪张，已经存在的绝不覆盖——你自己改过的表，升级不会被冲掉。
+- **「缺成员」类异常不再指错人**。`NoSuchMethodError`、`NoSuchFieldError`、`NoClassDefFoundError`、`ClassNotFoundException` 这几种，以前按「成员声明在哪个模组身上」归属，指出来的是被调用的那个库。库在调用链上游、栈帧一大把，按帧数投票必然判到它头上，可把它删掉整条依赖链一起坏。现在改看栈帧里第一个够格的调用方，并把「谁提供、谁引用旧版本」写进备注；实在认不出来就直说认不出来。
+- **附属窗口不再一卡一卡**。窗口每次重绘都要在软件层反复糊阴影、玻璃底和渐变高光，一帧三十多毫秒。这些底子现在缓存成一张图，重绘只贴一次；顺手去掉了每次唤醒都硬抢到最前面。1080p、150% 缩放下满窗重绘从 36.5 ms 降到 8~10 ms，点按钮、切页签不再拖。
 
 ## 2.2.0Bate 都改了些啥
 
@@ -177,11 +186,11 @@ java -cp <oba的jar> dev.oba.companion.CompanionMain --demo
 同一个 jar 也能直接丢终端里当离线工具使，帮群友看日志或者塞进脚本里自动化都很顺手：
 
 ```bash
-java -jar oba-mc1.21.1-neoforge-2.2.0Bate.jar analyze <日志或目录>
-java -jar oba-mc1.21.1-neoforge-2.2.0Bate.jar mods <游戏目录>
-java -jar oba-mc1.21.1-neoforge-2.2.0Bate.jar mcreator <工程目录>
-java -jar oba-mc1.21.1-neoforge-2.2.0Bate.jar watch <游戏目录>
-java -jar oba-mc1.21.1-neoforge-2.2.0Bate.jar version
+java -jar oba-mc1.21.1-neoforge-2.2.1Bate.jar analyze <日志或目录>
+java -jar oba-mc1.21.1-neoforge-2.2.1Bate.jar mods <游戏目录>
+java -jar oba-mc1.21.1-neoforge-2.2.1Bate.jar mcreator <工程目录>
+java -jar oba-mc1.21.1-neoforge-2.2.1Bate.jar watch <游戏目录>
+java -jar oba-mc1.21.1-neoforge-2.2.1Bate.jar version
 ```
 
 - `analyze` 后面什么路径都不跟的话，默认直接读当前目录的 `logs/latest.log` 和 `crash-reports/`。
@@ -404,7 +413,7 @@ OBA 自带 **52 条**现成的正则规则，包圆了加载器依赖、模组�
 仓库根目录躺着一个单文件回归脚本 `ObaRegression.java`，里面装了 13 个真实崩溃案例，直接就能跑：
 
 ```bash
-java -cp oba-mc1.21.1-neoforge-2.2.0Bate.jar ObaRegression.java examples
+java -cp oba-mc1.21.1-neoforge-2.2.1Bate.jar ObaRegression.java examples
 ```
 
 它只读 `examples/` 下的样本，把模拟文件写进系统临时目录，只要有一项 FAIL 就返回退出码 `1`。测的是双路采集、事件拆分、同名类消歧、旧崩溃报告隔离、手动崩溃这些核心活儿（不测游戏实机启动、GUI 和各版本兼容性）。

@@ -1,6 +1,6 @@
 /*
- * OBA 2.2.0Bate 诊断回归检查，JDK 21。将本文件放在仓库根目录，示例命令见审查报告。
- * java -cp "versions/1.21.1-neoforge/build/libs/oba-mc1.21.1-neoforge-2.2.0Bate.jar" ObaRegression.java examples
+ * OBA 2.2.1Bate 诊断回归检查，JDK 21。将本文件放在仓库根目录，示例命令见审查报告。
+ * java -cp "versions/1.21.1-neoforge/build/libs/oba-mc1.21.1-neoforge-2.2.1Bate.jar" ObaRegression.java examples
  * 只读仓库示例。退出测试在独立的临时目录中写入文件，保留结果供核对。
  * FAIL 表示当前版本未达到对应验收条件。存在 FAIL 时进程返回 1。
  */
@@ -138,7 +138,7 @@ public class ObaRegression {
         Path crashes = examples.resolve("crash-reports");
         if (!Files.isDirectory(examples.resolve("mods")) || !Files.isRegularFile(crashes.resolve(CRASH_A))
                 || !Files.isRegularFile(crashes.resolve(MANUAL))) {
-            throw new IllegalArgumentException("请指定 OBA 2.2.0Bate 仓库的 examples 目录");
+            throw new IllegalArgumentException("请指定 OBA 2.2.1Bate 仓库的 examples 目录");
         }
         var mods = Analyzer.loadMods(List.of(examples.resolve("mods")));
         var files = mods.stream().map(ModSource::fileName).toList();

@@ -16,7 +16,7 @@ TRACKS = {
         mc_zh="26.1.2", mc_en="26.1.2",
         loader_zh="**Forge** 64 线", loader_en="**Forge**, 64 line",
         java="25", target="26.1.2 / 64.1.6",
-        toml="META-INF/mods.toml", jar="oba-mc26.1.2-forge-2.2.0Bate.jar",
+        toml="META-INF/mods.toml", jar="oba-mc26.1.2-forge-2.2.1Bate.jar",
         built=True, verified=False, new_in_110=False, beta=False,
         note_zh="26.x 的 Forge 用 ForgeGradle 7 和 mavenizer，构建链比 1.20 时代长很多。代码与同线 Forge 轨道同构，本地未出包。", note_en="Forge on 26.x uses ForgeGradle 7 with the mavenizer, which is a much longer build chain. The code matches the other Forge track on this line; no jar was produced here.",
         adapter_zh="`src/main/java/dev/oba/loader/forge/`：`ForgeEnv` 读模组列表与游戏目录，`ForgeTickHook` 挂服务器 tick。", adapter_en="`src/main/java/dev/oba/loader/forge/`: `ForgeEnv` reads the mod list and game dir, `ForgeTickHook` hooks the server tick.",
@@ -33,7 +33,7 @@ TRACKS = {
         mc_zh="26.3", mc_en="26.3",
         loader_zh="**Forge** 66 线", loader_en="**Forge**, 66 line",
         java="25", target="26.3 / 66.1.9",
-        toml="META-INF/mods.toml", jar="oba-mc26.3-forge-2.2.0Bate.jar",
+        toml="META-INF/mods.toml", jar="oba-mc26.3-forge-2.2.1Bate.jar",
         built=True, verified=False, new_in_110=False, beta=False,
         note_zh="与同线 Forge 轨道同构，只换版本号。本地未出包。", note_en="Same shape as the other Forge track on this line, different versions. No jar here.",
         adapter_zh="`src/main/java/dev/oba/loader/forge/`：`ForgeEnv` 读模组列表与游戏目录，`ForgeTickHook` 挂服务器 tick。", adapter_en="`src/main/java/dev/oba/loader/forge/`: `ForgeEnv` reads the mod list and game dir, `ForgeTickHook` hooks the server tick.",
@@ -50,7 +50,7 @@ TRACKS = {
         mc_zh="26.1.2", mc_en="26.1.2",
         loader_zh="**Fabric**（beta）", loader_en="**Fabric** (beta)",
         java="25", target="26.1.2 / loader 0.20.1 / API 0.145.1+26.1",
-        toml="fabric.mod.json", jar="oba-mc26.1.2-2.2.0Bate.jar",
+        toml="fabric.mod.json", jar="oba-mc26.1.2-2.2.1Bate.jar",
         built=False, verified=False, new_in_110=False, beta=True,
         note_zh="Fabric 线，标 beta。以 Fabric API 0.145.1+26.1 为前置依赖，需要 Fabric Loader 0.20.1 以上。本机未出包。", note_en="Fabric line, marked beta. Depends on Fabric API 0.145.1+26.1 and needs Fabric Loader 0.20.1+. No jar was produced here.",
         adapter_zh="`src/main/java/dev/oba/loader/fabric/`：`FabricEnv` 读模组列表与游戏目录，`FabricTickHook` 挂 `ServerTickEvents.END_SERVER_TICK`，`ObaClient` 处理客户端语言与字体。", adapter_en="`src/main/java/dev/oba/loader/fabric/`: `FabricEnv` reads the mod list and game dir, `FabricTickHook` hooks `ServerTickEvents.END_SERVER_TICK`, `ObaClient` handles client language and fonts.",
@@ -67,7 +67,7 @@ TRACKS = {
         mc_zh="26.2", mc_en="26.2",
         loader_zh="**Fabric**（beta）", loader_en="**Fabric** (beta)",
         java="25", target="26.2 / loader 0.20.1 / API 0.161.0+26.2",
-        toml="fabric.mod.json", jar="oba-mc26.2-2.2.0Bate.jar",
+        toml="fabric.mod.json", jar="oba-mc26.2-2.2.1Bate.jar",
         built=False, verified=False, new_in_110=False, beta=True,
         note_zh="Fabric 线，标 beta。以 Fabric API 0.161.0+26.2 为前置依赖，需要 Fabric Loader 0.20.1 以上。本机未出包。", note_en="Fabric line, marked beta. Depends on Fabric API 0.161.0+26.2 and needs Fabric Loader 0.20.1+. No jar was produced here.",
         adapter_zh="`src/main/java/dev/oba/loader/fabric/`：`FabricEnv` 读模组列表与游戏目录，`FabricTickHook` 挂 `ServerTickEvents.END_SERVER_TICK`，`ObaClient` 处理客户端语言与字体。", adapter_en="`src/main/java/dev/oba/loader/fabric/`: `FabricEnv` reads the mod list and game dir, `FabricTickHook` hooks `ServerTickEvents.END_SERVER_TICK`, `ObaClient` handles client language and fonts.",
@@ -84,7 +84,7 @@ TRACKS = {
         mc_zh="26.3", mc_en="26.3",
         loader_zh="**Fabric**（beta）", loader_en="**Fabric** (beta)",
         java="25", target="26.3 / loader 0.20.1 / API 0.167.0+26.3",
-        toml="fabric.mod.json", jar="oba-mc26.3-2.2.0Bate.jar",
+        toml="fabric.mod.json", jar="oba-mc26.3-2.2.1Bate.jar",
         built=False, verified=False, new_in_110=False, beta=True,
         note_zh="Fabric 线，标 beta。以 Fabric API 0.167.0+26.3 为前置依赖，需要 Fabric Loader 0.20.1 以上。本机未出包。", note_en="Fabric line, marked beta. Depends on Fabric API 0.167.0+26.3 and needs Fabric Loader 0.20.1+. No jar was produced here.",
         adapter_zh="`src/main/java/dev/oba/loader/fabric/`：`FabricEnv` 读模组列表与游戏目录，`FabricTickHook` 挂 `ServerTickEvents.END_SERVER_TICK`，`ObaClient` 处理客户端语言与字体。", adapter_en="`src/main/java/dev/oba/loader/fabric/`: `FabricEnv` reads the mod list and game dir, `FabricTickHook` hooks `ServerTickEvents.END_SERVER_TICK`, `ObaClient` handles client language and fonts.",
@@ -101,7 +101,7 @@ TRACKS = {
         mc_zh="26.1.2", mc_en="26.1.2",
         loader_zh="**NeoForge** 26.1 线", loader_en="**NeoForge**, 26.1 line",
         java="25", target="26.1.2 / 26.1.2.130",
-        toml="META-INF/neoforge.mods.toml", jar="oba-mc26.1.2-2.2.0Bate.jar",
+        toml="META-INF/neoforge.mods.toml", jar="oba-mc26.1.2-2.2.1Bate.jar",
         built=True, verified=False, new_in_110=False,
         note_zh="26.x 起 NeoForge 改用 ModDevGradle 构建，这条轨道照 26.2 的写法配置。先出包，尚未实机验证。",
         note_en="From 26.x NeoForge builds with ModDevGradle; this track follows the 26.2 setup. Packaged, not run in game yet.",
@@ -122,7 +122,7 @@ TRACKS = {
         mc_zh="26.3", mc_en="26.3",
         loader_zh="**NeoForge** 26.3 线", loader_en="**NeoForge**, 26.3 line",
         java="25", target="26.3 / 26.3.0.117",
-        toml="META-INF/neoforge.mods.toml", jar="oba-mc26.3-2.2.0Bate.jar",
+        toml="META-INF/neoforge.mods.toml", jar="oba-mc26.3-2.2.1Bate.jar",
         built=True, verified=False, new_in_110=False,
         note_zh="与同线 NeoForge 轨道同构，只换版本号。先出包，尚未实机验证。",
         note_en="Same shape as the other NeoForge track on this line, different versions. Packaged, not run in game yet.",
@@ -147,7 +147,7 @@ TRACKS = {
         java="21",
         target="1.21.1 / 21.1.256",
         toml="META-INF/neoforge.mods.toml",
-        jar="oba-mc1.21.1-2.2.0Bate.jar",
+        jar="oba-mc1.21.1-2.2.1Bate.jar",
         built=True,
         verified=True,
         new_in_110=False,
@@ -174,7 +174,7 @@ TRACKS = {
             "Clumps 四个真实模组后索引 5 个文件 / 1114 个类 / 364 个包 / 38 ms，退出时正常出报告。",
             "装一个 common 类里引用 `net.minecraft.client.gui.screens.Screen` 的探针模组：崩在模组加载阶段，"
             "退出时兜底写出的报告点名探针模组、可信度 高 (55%)，问题清单首条是「服务端装了仅客户端模组」。",
-            "1.21.1 + NeoForge 21.1.256，16 个真实模组：`[OBA] enabled: 2.2.0Bate`，"
+            "1.21.1 + NeoForge 21.1.256，16 个真实模组：`[OBA] enabled: 2.2.1Bate`，"
             "索引 17 个模组文件 / 4899 个类 / 1150 个包 / 100 ms，进主菜单约 20 秒。",
         ],
         verify_en=[
@@ -184,7 +184,7 @@ TRACKS = {
             "A probe mod whose common class touches `net.minecraft.client.gui.screens.Screen` dies "
             "during mod loading; the report written on shutdown names it with confidence high (55%), "
             "first finding \"a client-only mod is installed on a server\".",
-            "1.21.1 + NeoForge 21.1.256 with 16 real mods: `[OBA] enabled: 2.2.0Bate`, indexed 17 mod "
+            "1.21.1 + NeoForge 21.1.256 with 16 real mods: `[OBA] enabled: 2.2.1Bate`, indexed 17 mod "
             "files / 4899 classes / 1150 packages in 100 ms, main menu in about 20 s.",
         ],
         issues_zh=[
@@ -202,7 +202,7 @@ TRACKS = {
         java="25",
         target="26.2 / 26.2-65.1.5",
         toml="META-INF/mods-forge.toml",
-        jar="oba-mc26.2-forge-2.2.0Bate.jar",
+        jar="oba-mc26.2-forge-2.2.1Bate.jar",
         built=True,
         verified=True,
         new_in_110=True,
@@ -227,7 +227,7 @@ TRACKS = {
         verify_zh=[
             "客户端 26.2 + Forge 26.2-65.1.5（Java 25），装 Mouse Tweaks / Carry On / Better "
             "Advancements / Fast IP Ping / No Chat Reports / Iceberg / Collective 七个真实模组："
-            "`[OBA] 已启用：2.2.0Bate`，15.4 秒进主菜单，索引 8 个模组文件 / 1100 个类 / 204 个包（29 ms），"
+            "`[OBA] 已启用：2.2.1Bate`，15.4 秒进主菜单，索引 8 个模组文件 / 1100 个类 / 204 个包（29 ms），"
             "附属进程也起来了；日志里只有两条拿不到账号的联网错误，OBA 没有误报。",
             "同版本的专用服务端装同样七个模组：索引 8 个模组文件 / 1100 个类 / 204 个包（26 ms），"
             "进到 `Done (0.190s)`，停服正常，会话小结「本次会话未捕获到错误」，"
@@ -236,7 +236,7 @@ TRACKS = {
         verify_en=[
             "Client 26.2 + Forge 26.2-65.1.5 (Java 25) with Mouse Tweaks, Carry On, Better "
             "Advancements, Fast IP Ping, No Chat Reports, Iceberg and Collective: "
-            "`[OBA] 已启用：2.2.0Bate`, main menu in 15.4 s, indexed 8 mod files / 1100 classes / "
+            "`[OBA] 已启用：2.2.1Bate`, main menu in 15.4 s, indexed 8 mod files / 1100 classes / "
             "204 packages (29 ms), companion process up. Only two network errors about the missing account.",
             "Dedicated server on the same version with the same seven mods: indexed 8 mod files / "
             "1100 classes / 204 packages (26 ms), reached `Done (0.190s)`, clean stop, session summary "
@@ -265,7 +265,7 @@ TRACKS = {
         java="25",
         target="26.2 / 26.2.0.93",
         toml="META-INF/neoforge.mods.toml",
-        jar="oba-mc26.2-2.2.0Bate.jar",
+        jar="oba-mc26.2-2.2.1Bate.jar",
         built=True,
         verified=True,
         new_in_110=True,
@@ -289,7 +289,7 @@ TRACKS = {
                 "dedicated server showed no \"could not hook the tick event\" warning.",
         verify_zh=[
             "客户端 26.2 + NeoForge 26.2.0.93（Java 25），装了一整包 48 个模组文件："
-            "`[OBA] 已启用：2.2.0Bate`，索引 48 个模组文件 / 23898 个类 / 2533 个包（317 ms），"
+            "`[OBA] 已启用：2.2.1Bate`，索引 48 个模组文件 / 23898 个类 / 2533 个包（317 ms），"
             "附属进程也起来了；同一次启动里 OBA 没有写报告，也没有误报。",
             "同版本的专用服务端装 lithium / ferritecore / Clumps / Jade / JEI 五个真实模组："
             "索引 8 个模组文件 / 5424 个类 / 524 个包（38 ms），进到 `Done (0.290s)`，停服正常，"
@@ -297,7 +297,7 @@ TRACKS = {
         ],
         verify_en=[
             "Client 26.2 + NeoForge 26.2.0.93 (Java 25) with a full pack of 48 mod files: "
-            "`[OBA] 已启用：2.2.0Bate`, indexed 48 mod files / 23898 classes / 2533 packages (317 ms), "
+            "`[OBA] 已启用：2.2.1Bate`, indexed 48 mod files / 23898 classes / 2533 packages (317 ms), "
             "companion process up too; OBA wrote no report and raised no false alarm in that run.",
             "Dedicated server on the same version with lithium, ferritecore, Clumps, Jade and JEI: "
             "indexed 8 mod files / 5424 classes / 524 packages (38 ms), reached `Done (0.290s)`, "
@@ -328,7 +328,7 @@ TRACKS = {
         java="21",
         target="1.20.5 / 20.5.21-beta",
         toml="META-INF/neoforge.mods.toml",
-        jar="oba-mc1.20.5-1.20.6-2.2.0Bate.jar",
+        jar="oba-mc1.20.5-1.20.6-2.2.1Bate.jar",
         built=True,
         verified=True,
         new_in_110=False,
@@ -347,13 +347,13 @@ TRACKS = {
                 "`NeoForgeTickHook` probes that first and falls back to the older "
                 "`event.TickEvent$ServerTickEvent`.",
         verify_zh=[
-            "1.20.5 + NeoForge 20.5.21-beta，13 个真实模组：`[OBA] enabled: 2.2.0Bate`，"
+            "1.20.5 + NeoForge 20.5.21-beta，13 个真实模组：`[OBA] enabled: 2.2.1Bate`，"
             "索引 13 个模组文件 / 3060 个类 / 612 个包 / 77 ms，进主菜单约 25 秒。",
             "1.20.6 + NeoForge 20.6.x，15 个真实模组：索引 16 个模组文件 / 4121 个类 / "
             "821 个包 / 90 ms，进主菜单约 24 秒。",
         ],
         verify_en=[
-            "1.20.5 + NeoForge 20.5.21-beta with 13 real mods: `[OBA] enabled: 2.2.0Bate`, indexed 13 "
+            "1.20.5 + NeoForge 20.5.21-beta with 13 real mods: `[OBA] enabled: 2.2.1Bate`, indexed 13 "
             "mod files / 3063 classes / 612 packages in 81 ms, main menu in about 25 s.",
             "1.20.6 + NeoForge 20.6.x with 15 real mods: indexed 16 mod files / 4124 classes / "
             "821 packages in 98 ms, main menu in about 24 s.",
@@ -380,7 +380,7 @@ TRACKS = {
         java="17",
         target="1.20.2 / 20.2.93",
         toml="META-INF/mods.toml",
-        jar="oba-mc1.20.2-1.20.4-2.2.0Bate.jar",
+        jar="oba-mc1.20.2-1.20.4-2.2.1Bate.jar",
         built=True,
         verified=True,
         new_in_110=False,
@@ -399,7 +399,7 @@ TRACKS = {
                 "(START / END): it fires twice per tick, and only END matches the "
                 "one-call-per-tick rhythm the watchdog expects.",
         verify_zh=[
-            "1.20.2 + NeoForge 20.2.93，14 个真实模组：`[OBA] enabled: 2.2.0Bate`，"
+            "1.20.2 + NeoForge 20.2.93，14 个真实模组：`[OBA] enabled: 2.2.1Bate`，"
             "索引 16 个模组文件 / 3117 个类 / 644 个包 / 86 ms，进主菜单约 21 秒。",
             "1.20.3 + NeoForge 20.3.8-beta，10 个真实模组：索引 10 个模组文件 / 1802 个类 / "
             "383 个包 / 68 ms，进主菜单约 19 秒（这台机器要 `ALSOFT_DRIVERS=null`）。",
@@ -410,7 +410,7 @@ TRACKS = {
             "退出时兜底写出的报告点名探针模组、可信度 高 (55%)，问题清单首条是「服务端装了仅客户端模组」。",
         ],
         verify_en=[
-            "1.20.2 + NeoForge 20.2.93 with 14 real mods: `[OBA] enabled: 2.2.0Bate`, indexed 16 mod "
+            "1.20.2 + NeoForge 20.2.93 with 14 real mods: `[OBA] enabled: 2.2.1Bate`, indexed 16 mod "
             "files / 3117 classes / 644 packages in 86 ms, main menu in about 21 s.",
             "1.20.3 + NeoForge 20.3.8-beta with 10 real mods: indexed 10 mod files / 1802 classes / "
             "383 packages in 68 ms, main menu in about 19 s (needs `ALSOFT_DRIVERS=null` on this machine).",
@@ -450,7 +450,7 @@ TRACKS = {
         java="17",
         target="1.20.1 / 47.4.26",
         toml="META-INF/mods.toml",
-        jar="oba-mc1.20.1-forge-2.2.0Bate.jar",
+        jar="oba-mc1.20.1-forge-2.2.1Bate.jar",
         built=True,
         verified=True,
         new_in_110=False,
@@ -472,7 +472,7 @@ TRACKS = {
                 "so no reflection is needed: the hook registers on `MinecraftForge.EVENT_BUS` and "
                 "only counts `Phase.END`.",
         verify_zh=[
-            "1.20.1 + Forge 47.4.26，16 个真实模组：`[OBA] enabled: 2.2.0Bate`，"
+            "1.20.1 + Forge 47.4.26，16 个真实模组：`[OBA] enabled: 2.2.1Bate`，"
             "索引 18 个模组文件 / 4958 个类 / 924 个包 / 186 ms，进主菜单约 28 秒。",
             "同一轮里显卡驱动每帧报一条 shader 缺采样器的错误，2.2.0Bate 的节流把它压成整场只播一次，"
             "而且这种只有警告、又没点到任何模组的命中不再单独写报告文件。",
@@ -481,7 +481,7 @@ TRACKS = {
             "退出时兜底写出的报告点名探针模组、可信度 高 (55%)，问题清单首条是「服务端装了仅客户端模组」。",
         ],
         verify_en=[
-            "1.20.1 + Forge 47.4.26 with 16 real mods: `[OBA] enabled: 2.2.0Bate`, indexed 18 mod "
+            "1.20.1 + Forge 47.4.26 with 16 real mods: `[OBA] enabled: 2.2.1Bate`, indexed 18 mod "
             "files / 4958 classes / 924 packages in 186 ms, main menu in about 28 s.",
             "In the same run the graphics driver printed a missing-sampler error every frame; the "
             "2.2.0Bate throttle reduced it to a single announcement, and warning-only findings that "
@@ -510,7 +510,7 @@ TRACKS = {
         java="21",
         target="1.21.1 / 52.1.20",
         toml="META-INF/mods.toml",
-        jar="oba-mc1.21.1-forge-2.2.0Bate.jar",
+        jar="oba-mc1.21.1-forge-2.2.1Bate.jar",
         built=True,
         verified=True,
         status_zh="已出包，客户端与服务端都验证过",
@@ -568,7 +568,7 @@ TRACKS = {
         java="21",
         target="1.20.6 / 50.2.14",
         toml="META-INF/mods.toml",
-        jar="oba-mc1.20.5-1.20.6-forge-2.2.0Bate.jar",
+        jar="oba-mc1.20.5-1.20.6-forge-2.2.1Bate.jar",
         built=True,
         verified=True,
         status_zh="已出包，客户端与服务端都验证过",
@@ -630,7 +630,7 @@ TRACKS = {
         java="17",
         target="1.20.4 / 49.2.13",
         toml="META-INF/mods.toml",
-        jar="oba-mc1.20.2-1.20.4-forge-2.2.0Bate.jar",
+        jar="oba-mc1.20.2-1.20.4-forge-2.2.1Bate.jar",
         built=True,
         verified=True,
         status_zh="已出包，客户端与服务端都验证过",

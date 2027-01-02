@@ -381,6 +381,51 @@ public final class SelfTest {
                 ir.issues().stream().anyMatch(i -> i.rule().equals("connector.intermediary")),
                 ir.issues().stream().map(Diagnosis.KnownIssue::rule).toList().toString());
 
+        // 缺成员类异常：元凶是调用方，不是被调用的那个库。
+        // 实机反例（2026-12-30）：mekanismsun 调 mekanism 里已不存在的成员，
+        // OBA 按帧数投票把 mekanism 判成 99% 元凶，建议用户把 Mekanism 移出 mods。
+        // 帧数在这类异常里是反向指标：被调用的库位于调用链上游，帧天然更多。
+        Path blameDir = work.resolve("mods-blame");
+        Files.createDirectories(blameDir);
+        makeFabricJar(blameDir, "mekanism-10.7.20.jar", "Mekanism", "mekanism", "10.7.20",
+                List.of("mekanism.common.tile.component.TileComponentEjector",
+                        "mekanism.common.tile.TileEntityMekanism",
+                        "mekanism.common.world.IHasTileEntity",
+                        "mekanism.common.world.WorldUtils"));
+        makeFabricJar(blameDir, "mekanismsun-1.3.1.jar", "Mekanism Sun", "mekanismsun", "1.3.1",
+                List.of("com.hamburger0abcde.mekanismsun.common.tiles.machine.TileEntityAlloyer"));
+        List<ModSource> blameMods = ModSource.scanModsFolder(blameDir);
+        Analyzer.Options bo = new Analyzer.Options();
+        bo.index = Analyzer.buildIndex(blameMods);
+        bo.byModId = ModSource.indexByModId(blameMods);
+        bo.subject = "missing-member";
+        String missingMember = String.join("\n",
+                "java.lang.NoSuchMethodError: 'mekanism.common.tile.component.TileComponentEjector "
+                        + "mekanism.common.tile.component.TileComponentEjector.setCanTankEject(java.util.function.Predicate)'",
+                "\tat com.hamburger0abcde.mekanismsun.common.tiles.machine.TileEntityAlloyer.<init>"
+                        + "(TileEntityAlloyer.java:107)",
+                "\tat mekanism.common.world.IHasTileEntity.newBlockEntity(IHasTileEntity.java:41)",
+                "\tat mekanism.common.world.WorldUtils.getTileEntity(WorldUtils.java:212)",
+                "\tat mekanism.common.world.WorldUtils.getTileEntity(WorldUtils.java:198)",
+                "\tat mekanism.common.tile.TileEntityMekanism.tickServer(TileEntityMekanism.java:168)");
+        Diagnosis.Report mr = Analyzer.analyze(missingMember, bo);
+        check("缺成员类异常把元凶判给调用方 mekanismsun",
+                mr.primarySuspect() != null && mr.primarySuspect().source() != null
+                        && mr.primarySuspect().source().modIds().contains("mekanismsun"),
+                mr.primarySuspect() == null ? "无" : mr.primarySuspect().fileName());
+        check("被调用的库没有被判成元凶",
+                mr.findings().isEmpty() || mr.findings().get(0).source() == null
+                        || !mr.findings().get(0).source().modIds().contains("mekanism"),
+                mr.findings().stream().map(Diagnosis.Finding::fileName).toList().toString());
+        check("规则命中的问题也指向调用方",
+                mr.issues().stream().filter(i -> i.rule().equals("class.nosuchmethod"))
+                        .allMatch(i -> i.source() != null && i.source().modIds().contains("mekanismsun")),
+                mr.issues().stream().map(i -> i.rule() + "=" + (i.source() == null ? "无" : i.source().fileName()))
+                        .toList().toString());
+        check("报告里点明了缺失成员属于哪个库",
+                mr.notes().stream().anyMatch(n -> n.contains("mekanism")),
+                mr.notes().toString());
+
         // 存档/地图自己坏掉的那几类。真正坏的是存档里的数据，换模组没用，
         // 所以结论必须落到"这是存档的问题"上。用户实机就报过这类崩
         String[][] worldCases = {
@@ -1164,6 +1209,36 @@ public final class SelfTest {
         check("流式读得出内嵌包的 modId", "libthing".equals(innerModId), "得到 " + innerModId);
         check("流式能确认 jar 里的条目存在", entrySeen, "");
         check("这种路径不再抛 UnsupportedOperationException", !sourceThrew && !detectThrew, "");
+
+        section("24. 规则库：缺哪份补哪份，已有的不动");
+        Path ruleDir = work.resolve("rules-seed");
+        java.util.List<String> first = dev.oba.rules.RulePack.seedDefaults(ruleDir);
+        check("空目录铺出四份表", first.size() == 4, "写了 " + first);
+        boolean allPresent = true;
+        long totalBytes = 0;
+        for (String name : new String[]{"skip.tsv", "dict.tsv", "rules.tsv", "mask.tsv"}) {
+            Path f = ruleDir.resolve(name);
+            boolean ok = Files.isRegularFile(f) && Files.size(f) > 16;
+            allPresent &= ok;
+            if (ok) {
+                totalBytes += Files.size(f);
+            }
+        }
+        check("四份表都落盘且不为空", allPresent, "共 " + totalBytes + " 字节");
+
+        dev.oba.rules.RulePack loaded = dev.oba.rules.RulePack.load(ruleDir);
+        check("读出来是四层都非空", loaded.loaded(), loaded.summary());
+        check("规则条数不是零", !loaded.summary().contains("rules 0"), loaded.summary());
+
+        // 改一份、删一份：改的不该被覆盖，删的应该补回来
+        Path skipFile = ruleDir.resolve("skip.tsv");
+        String mine = "# 用户自己写的\nleave\tmsg\t^\\[OBA\\].*\t自己人的输出\n";
+        Files.writeString(skipFile, mine, java.nio.charset.StandardCharsets.UTF_8);
+        Files.deleteIfExists(ruleDir.resolve("mask.tsv"));
+        java.util.List<String> second = dev.oba.rules.RulePack.seedDefaults(ruleDir);
+        check("只补被删掉的那份", second.equals(java.util.List.of("mask.tsv")), "写了 " + second);
+        check("改过的那份没被覆盖", mine.equals(Files.readString(skipFile,
+                java.nio.charset.StandardCharsets.UTF_8)), "");
 
         // 汇总
         System.out.println();

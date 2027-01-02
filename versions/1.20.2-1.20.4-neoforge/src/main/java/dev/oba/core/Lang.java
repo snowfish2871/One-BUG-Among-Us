@@ -339,11 +339,12 @@ public final class Lang {
                 "缺少提供该类的模组或库，通常是前置没装。");
         put("rule.nosuchmethod.title", "Method not found (mod built for another version)", "方法不存在（模组与游戏/前置版本不匹配）");
         put("rule.nosuchmethod.advice",
-                "The mod was compiled against a different game or dependency version. Get the build that matches this one.",
-                "模组是按另一个游戏版本或前置版本编译的。换成与当前游戏版本匹配的模组版本。");
+                "The mod at the top of the trace calls a member that no longer exists in the library it depends on. Update that mod, or roll the library back to the version it was built against; removing the library breaks everything that uses it.",
+                "栈顶那个模组引用了前置里已经不存在的成员。要动的是这个模组（更新，或者把前置退回它编译时的版本）——把前置移出去，依赖它的一整串模组都会跟着坏。");
         put("rule.nosuchfield.title", "Field not found (version mismatch)", "字段不存在（模组与游戏/前置版本不匹配）");
-        put("rule.nosuchfield.advice", "Same as above: the mod build does not match this game or dependency version.",
-                "同上：模组版本与当前游戏或前置版本不匹配。");
+        put("rule.nosuchfield.advice",
+                "Same as the method case: the mod reading the field was built against another version of the library that owns it.",
+                "同「方法不存在」：读字段的模组是按另一个版本的前置编译的，改的是读的那一方。");
         put("rule.registry_missing.title", "Missing registry entries", "注册表缺少条目");
         put("rule.registry_missing.advice",
                 "A mod references a block or item that is not registered. Often a mod was removed while a save still mentions it, or load order is off.",
@@ -507,6 +508,13 @@ public final class Lang {
                 "This is a debug crash you triggered yourself with F3+C. Nothing is broken, so there is no mod to blame; the trace is all vanilla and loader frames.",
                 "这是你自己按 F3+C 触发的调试崩溃，不是模组出错，没有元凶可找——堆栈里全是原版和加载器的帧。");
 
+        put("note.missingMember",
+                "A class, method or field that {1} calls no longer exists in {0}. The usual cause is a version mismatch: {1} was built against an older or newer build of {0}. Update {1}, or put {0} back to the version {1} was built against. Removing {0} does not fix this - it takes down everything that depends on it.",
+                "{1} 调用的类/方法/字段在 {0} 里已经不存在了，这是版本对不上：{1} 是按另一个版本的 {0} 编译的。要动的是 {1}（更新它），或者把 {0} 退回到 {1} 编译时的版本；把 {0} 移出去修不好这个崩溃，只会连带弄坏依赖它的一堆模组。");
+        put("note.missingMember.unknown",
+                "The missing class, method or field is called from {0}, so {0} is the build that does not match this game or dependency version.",
+                "缺失的类/方法/字段是从 {0} 里调用的，对不上当前游戏或前置版本的是这个模组。");
+
         put("rule.manualcrash.title", "Debug crash triggered manually (F3+C)", "手动触发的调试崩溃（F3+C）");
         put("rule.manualcrash.advice",
                 "You pressed F3+C yourself. This report is what the game produced on purpose, not a fault.",
@@ -567,6 +575,12 @@ public final class Lang {
                 "根因异常链中存在属于该模组的栈帧：{0}");
         put("evidence.frame.outer", "a frame in an outer exception chain belongs to this mod: {0}",
                 "上层异常链中存在属于该模组的栈帧：{0}");
+        put("evidence.frame.caller",
+                "this mod is where the missing member is called from (top of the trace): {0}",
+                "该模组是调用缺失成员的那一方（栈顶位置）：{0}");
+        put("evidence.missingProvider",
+                "the missing member is declared in {0}; {1} was built against another version of it",
+                "缺失的成员声明在 {0} 里，{1} 是按另一个版本编译的");
         put("evidence.rule", "matched rule \"{0}\": {1}", "命中规则「{0}」：{1}");
         put("evidence.mention", "the log text mentions this mod's id \"{0}\"",
                 "日志文本中出现了该模组的 modId「{0}」");
@@ -848,6 +862,8 @@ public final class Lang {
                 "索引完成：{0} 个模组文件 / {1} 个类 / {2} 个包（耗时 {3} ms）");
         put("mod.indexFailed", "Could not read the FML mod list, falling back to scanning the mods folder: {0}",
                 "读取 FML 模组列表失败，改用 mods 目录扫描: {0}");
+        put("rules.installed", "rule tables written to {0}: {1} file(s) {2}",
+                "规则表已铺到 {0}：{1} 份 {2}");
         put("mod.locate", "Culprit: {0}  [{1}]", "定位到出错模组: {0}  [{1}]");
         put("mod.location", "Failure location: {0}", "出错位置: {0}");
         put("mod.confidence", "Confidence: {0} ({1}%)", "可信度: {0} ({1}%)");
